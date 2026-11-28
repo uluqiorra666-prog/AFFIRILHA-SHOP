@@ -1,0 +1,40 @@
+name: Sync Sawa9ly Shop
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Run scraper and download images
+        env:
+          SAWA9LY_EMAIL: ${{ secrets.SAWA9LY_EMAIL }}
+          SAWA9LY_PASSWORD: ${{ secrets.SAWA9LY_PASSWORD }}
+        run: python bot/sync_bot.py
+
+      - name: Commit updated products and images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add shop/products.json shop/images/
+          if ! git diff --staged --quiet; then
+            git commit -m "Sync Sawa9ly catalog and images"
+            git push
+          fi
