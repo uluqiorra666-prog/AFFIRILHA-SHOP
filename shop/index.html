@@ -1,1 +1,49 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Storefront Catalog</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; color: #111; padding: 24px; }
+    h1 { text-align: center; margin-bottom: 24px; font-size: 1.75rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; max-width: 1200px; margin: 0 auto; }
+    .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+    .card img { width: 100%; height: 210px; object-fit: cover; background: #fafafa; }
+    .body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: space-between; }
+    .title { font-size: 0.95rem; line-height: 1.35; font-weight: 500; }
+    .price { font-size: 1.1rem; font-weight: 700; }
+    .badge { display: inline-block; font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: #eef6ee; color: #1b6e26; }
+    .out { background: #fdecec; color: #9e1c1c; }
+  </style>
+</head>
+<body>
+  <h1>Storefront</h1>
+  <div id="grid" class="grid"></div>
+
+  <script>
+    fetch("./products.json")
+      .then(res => res.json())
+      .then(items => {
+        const grid = document.getElementById("grid");
+        grid.innerHTML = items.map(p => `
+          <div class="card">
+            <img src="${p.image || ""}" alt="${(p.title || "").replace(/"/g, "&quot;")}" loading="lazy" />
+            <div class="body">
+              <div class="title">${p.title || ""}</div>
+              <div>
+                <div class="price">${p.price_dzd ? p.price_dzd.toLocaleString() + " DZD" : "—"}</div>
+                <span class="badge ${p.in_stock ? "" : "out"}">${p.in_stock ? "In Stock" : "Out of Stock"}</span>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      })
+      .catch(() => {
+        document.getElementById("grid").innerHTML = "<p>Catalog not synced yet.</p>";
+      });
+  </script>
+</body>
+</html>
