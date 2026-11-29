@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>AFFIRILHA — Owner Dashboard</title>
+<link rel="icon" href="logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0c;--panel:#141414;--panel2:#1b1b1b;--line:#2a2a2a;--text:#f4f4f4;--muted:#9a9a9a;
+--orange:#ff8a00;--yellow:#ffe600;--pink:#ff1fd1;--cyan:#13e6ff;--green:#39ff14;--red:#ff5a5a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Rubik,system-ui,sans-serif;min-height:100vh;padding-bottom:80px}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+input,select,textarea{font:inherit;background:#0c0c0c;border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
+.graf{font-family:Bungee,Impact,sans-serif;background:repeating-linear-gradient(115deg,var(--orange) 0 14px,var(--yellow) 14px 26px,var(--pink) 26px 38px,var(--cyan) 38px 52px,var(--green) 52px 60px);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{background:var(--panel2);border:1px solid var(--line);padding:9px 16px;border-radius:10px;font-size:.9rem;transition:.2s}
+.btn:hover{border-color:var(--cyan)}
+.btn.pri{background:linear-gradient(135deg,var(--orange),var(--pink));color:#000;font-weight:700;border:0}
+.btn.grn{background:var(--green);color:#000;font-weight:700;border:0}
+.btn.red{color:var(--red)}
+.btn.sm{padding:5px 11px;font-size:.8rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+#login{max-width:460px;margin:8vh auto;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+#login h1{font-size:2rem;margin-bottom:6px}#login p{color:var(--muted);font-size:.9rem;line-height:1.5}
+#login .help{font-size:.8rem;margin-top:14px;background:#0c0c0c;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--muted)}
+#login .help b{color:var(--yellow)}
+
+header{position:sticky;top:0;z-index:20;background:rgba(12,12,12,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{max-width:1300px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+.top h1{font-size:1.3rem;margin-inline-end:10px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{padding:8px 16px;border-radius:999px;color:var(--muted);font-size:.9rem}
+.tab.on{background:var(--yellow);color:#000;font-weight:700}
+.sp{flex:1}
+main{max-width:1300px;margin:auto;padding:20px 18px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{display:block;font-family:Bungee,Impact,sans-serif;font-size:1.8rem;color:var(--yellow)}
+.stat span{color:var(--muted);font-size:.82rem}
+.stat.warn b{color:var(--red)}.stat.ok b{color:var(--green)}.stat.pk b{color:var(--pink)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.box h3{font-size:1rem;margin-bottom:12px;color:var(--cyan)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.bar input{max-width:280px}.bar select{width:auto}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:start;font-size:.75rem;color:var(--muted);font-weight:500;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);font-size:.88rem;vertical-align:middle}
+tr:hover td{background:#171717}
+.prod{display:flex;gap:10px;align-items:center;min-width:240px}
+.prod img{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#222;flex:none}
+.prod b{font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.prod small{color:var(--muted)}
+.tw{overflow-x:auto}
+.pill{display:inline-block;font-size:.7rem;padding:2px 8px;border-radius:999px;margin:1px;background:#262626;color:#ccc}
+.pill.red{background:rgba(255,90,90,.18);color:var(--red)}.pill.grn{background:rgba(57,255,20,.15);color:var(--green)}
+.pill.pk{background:rgba(255,31,209,.18);color:var(--pink)}.pill.yl{background:rgba(255,230,0,.15);color:var(--yellow)}.pill.cy{background:rgba(19,230,255,.15);color:var(--cyan)}
+.profit{color:var(--green)}.profit.neg{color:var(--red)}
+
+.ev{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:.88rem}
+.ev small{color:var(--muted);margin-inline-start:auto;white-space:nowrap}
+.ev .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:40;transform:translateX(100%);transition:.25s;display:flex;flex-direction:column}
+.panel.show{transform:none}
+.panel .hd{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.panel .hd img{width:54px;height:54px;border-radius:10px;object-fit:cover}
+.panel .bd{flex:1;overflow:auto;padding:6px 18px 18px}
+.panel .ft{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px}
+.chk{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:.9rem;color:var(--text)}.chk input{width:auto}
+.lnk{display:grid;grid-template-columns:90px 1fr auto auto;gap:6px;align-items:center;margin:6px 0;font-size:.82rem}
+.lnk span{color:var(--muted)}
+.prev{background:#0c0c0c;border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:10px;font-size:.9rem}
+.prev b{color:var(--yellow)}
+
+.save{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--panel);border-top:2px solid var(--orange);padding:12px 18px;display:none;align-items:center;gap:12px;justify-content:center}
+.save.show{display:flex}
+.bulk{background:#1c1c1c;border:1px solid var(--pink);border-radius:12px;padding:10px 14px;margin-bottom:12px;display:none;gap:8px;flex-wrap:wrap;align-items:center}
+.bulk.show{display:flex}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#000;border:1px solid var(--yellow);color:var(--yellow);padding:10px 20px;border-radius:999px;z-index:90;display:none;max-width:90vw}
+.toast.err{border-color:var(--red);color:var(--red)}
+.hint{color:var(--muted);font-size:.82rem;line-height:1.5}
+@media(max-width:760px){.two,.three{grid-template-columns:1fr}.lnk{grid-template-columns:70px 1fr auto auto}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- LOGIN -->
+<div id="login" hidden>
+  <h1 class="graf">OWNER ACCESS</h1>
+  <p>This dashboard saves your changes straight to your GitHub repo. It only works with <b>your</b> access token, so nobody else can change anything, even though the page address is public.</p>
+  <label>Repository (owner/name)</label>
+  <input id="lrepo" value="uluqiorra666-prog/sawa9ly-shop">
+  <label>GitHub access token</label>
+  <input id="ltoken" type="password" placeholder="github_pat_..." autocomplete="off">
+  <div class="chk"><input type="checkbox" id="lremember" checked><span>Remember on this device</span></div>
+  <button class="btn pri" id="lgo" style="width:100%;padding:12px">Open dashboard</button>
+  <div class="help"><b>Create the token (one time):</b><br>
+    GitHub → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token.<br>
+    • Repository access: <b>Only select repositories</b> → sawa9ly-shop<br>
+    • Permissions → <b>Contents: Read and write</b>, <b>Actions: Read and write</b><br>
+    Copy the token and paste it above. Never share it.</div>
+</div>
+
+<!-- APP -->
+<div id="app" hidden>
+  <header><div class="top">
+    <h1 class="graf">AFFIRILHA · OWNER</h1>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-t="overview">Overview</button><button class="tab" data-t="products">Products</button>
+      <button class="tab" data-t="settings">Settings</button><button class="tab" data-t="activity">Activity</button>
+    </div>
+    <div class="sp"></div>
+    <a class="btn sm" id="viewShop" target="_blank" rel="noopener">View shop ↗</a>
+    <button class="btn sm" id="syncNow">⟳ Sync now</button>
+    <button class="btn sm red" id="logout">Log out</button>
+  </div></header>
+  <main id="view"></main>
+</div>
+
+<!-- product editor -->
+<aside class="panel" id="panel"></aside>
+<div class="save" id="savebar"><span>You have unsaved changes</span><button class="btn grn" id="saveAll">Save to GitHub</button><button class="btn" id="discard">Discard</button></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const fmt=n=>n==null?"—":Number(n).toLocaleString("fr-FR").replace(/ | /g," ");
+const dz=n=>n==null?"—":fmt(n)+" DZD";
+
+let S={repo:"",token:"",branch:"main",products:[],ov:{},ovSha:null,cfg:{},cfgSha:null,changes:[],meta:{},
+  dirtyOv:false,dirtyCfg:false,sel:new Set(),tab:"overview",limit:50,f:{q:"",flt:"all",sort:"new"},editing:null,run:null};
+let origOv="{}",origCfg="{}";
+
+/* ---------- github api ---------- */
+const b64e=s=>{const b=new TextEncoder().encode(s);let x="";b.forEach(c=>x+=String.fromCharCode(c));return btoa(x)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+async function gh(path,opt={}){
+  const r=await fetch("https://api.github.com"+path,{...opt,headers:{Authorization:"Bearer "+S.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opt.headers||{})}});
+  if(r.status===401)throw new Error("Token rejected (401). Check your token.");
+  if(r.status===403||r.status===404){const j=await r.json().catch(()=>({}));const e=new Error((j.message||"Forbidden")+" ("+r.status+")");e.status=r.status;throw e}
+  if(!r.ok){const j=await r.json().catch(()=>({}));const e=new Error((j.message||r.statusText)+" ("+r.status+")");e.status=r.status;throw e}
+  return r;
+}
+async function readJSON(path,def,withSha){
+  try{
+    if(withSha){const j=await(await gh(`/repos/${S.repo}/contents/${path}?ref=${S.branch}`)).json();return{data:JSON.parse(b64d(j.content)),sha:j.sha}}
+    const r=await gh(`/repos/${S.repo}/contents/${path}?ref=${S.branch}`,{headers:{Accept:"application/vnd.github.raw+json"}});return{data:JSON.parse(await r.text())}
+  }catch(e){if(e.status===404)return{data:def,sha:null};throw e}
+}
+async function writeJSON(path,obj,sha,msg){
+  const body={message:msg,content:b64e(JSON.stringify(obj,null,2)+"\n"),branch:S.branch};if(sha)body.sha=sha;
+  const j=await(await gh(`/repos/${S.repo}/contents/${path}`,{method:"PUT",body:JSON.stringify(body)})).json();return j.content.sha;
+}
+function toast(m,err){const e=$("#toast");e.textContent=m;e.className="toast"+(err?" err":"");e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",err?6000:2500)}
+
+/* ---------- pricing (same as storefront) ---------- */
+function priceOf(p,ov=S.ov,cfg=S.cfg){
+  const o=ov[p.id]||{};if(+o.price>0)return Math.round(+o.price);if(p.base_price_dzd==null)return null;
+  const pct=(o.markup_percent===undefined||o.markup_percent==="")?+cfg.markup_percent||0:+o.markup_percent;
+  const flat=(o.markup_flat===undefined||o.markup_flat==="")?+cfg.markup_flat||0:+o.markup_flat;
+  const r=+cfg.round_to||1;return Math.floor((p.base_price_dzd*(1+pct/100)+flat)/r+0.5)*r;
+}
+const siteBase=()=>(S.cfg.site_url||`https://${S.repo.split("/")[0].toLowerCase()}.github.io/${S.repo.split("/")[1]}`).replace(/\/$/,"");
+const titleOf=p=>(S.ov[p.id]&&S.ov[p.id].title)||p.title||"";
+const isNew=p=>p.first_seen&&Date.now()-Date.parse(p.first_seen)<7*864e5;
+const hasLinks=p=>{const l=(S.ov[p.id]||{}).links||{};return Object.values(l).some(Boolean)};
+const ago=iso=>{if(!iso)return"—";const s=(Date.now()-Date.parse(iso))/1000;if(s<90)return"just now";if(s<3600)return Math.round(s/60)+" min ago";if(s<86400)return Math.round(s/3600)+" h ago";return Math.round(s/86400)+" d ago"};
+
+/* ---------- login ---------- */
+async function start(){
+  S.repo=LS.get("aff_admin_repo")||"";S.token=LS.get("aff_admin_token")||"";
+  if(S.repo&&S.token){try{await boot();return}catch(e){toast(e.message,true)}}
+  $("#login").hidden=false;$("#app").hidden=true;
+  if(S.repo)$("#lrepo").value=S.repo;
+}
+$("#lgo").onclick=async()=>{
+  S.repo=$("#lrepo").value.trim();S.token=$("#ltoken").value.trim();
+  if(!S.repo||!S.token)return toast("Enter repo and token",true);
+  $("#lgo").disabled=true;
+  try{await boot();if($("#lremember").checked){LS.set("aff_admin_repo",S.repo);LS.set("aff_admin_token",S.token)}}
+  catch(e){toast(e.message,true)}finally{$("#lgo").disabled=false}
+};
+$("#logout").onclick=()=>{LS.del("aff_admin_token");location.reload()};
+
+async function boot(){
+  const repo=await(await gh(`/repos/${S.repo}`)).json();
+  if(!repo.permissions||!repo.permissions.push)throw new Error("This token cannot write to the repo (needs Contents: Read and write).");
+  S.branch=repo.default_branch||"main";
+  await loadAll();
+  $("#login").hidden=true;$("#app").hidden=false;
+  $("#viewShop").href=siteBase()+"/";
+  render();refreshRun();
+}
+async function loadAll(){
+  const [p,o,c,ch,m]=await Promise.all([
+    readJSON("shop/products.json",[]),readJSON("shop/overrides.json",{},true),readJSON("shop/config.json",{},true),
+    readJSON("shop/changes.json",[]),readJSON("shop/meta.json",{})]);
+  S.products=p.data;S.ov=o.data||{};S.ovSha=o.sha;S.cfg=c.data||{};S.cfgSha=c.sha;S.changes=ch.data;S.meta=m.data;
+  origOv=JSON.stringify(S.ov);origCfg=JSON.stringify(S.cfg);S.dirtyOv=S.dirtyCfg=false;updateSave();
+}
+async function refreshRun(){
+  try{const j=await(await gh(`/repos/${S.repo}/actions/runs?per_page=1`)).json();S.run=(j.workflow_runs||[])[0]||null;if(S.tab==="overview")render()}catch(e){}
+}
+
+/* ---------- save ---------- */
+function updateSave(){S.dirtyOv=JSON.stringify(S.ov)!==origOv;S.dirtyCfg=JSON.stringify(S.cfg)!==origCfg;$("#savebar").classList.toggle("show",S.dirtyOv||S.dirtyCfg)}
+$("#saveAll").onclick=async()=>{
+  const b=$("#saveAll");b.disabled=true;b.textContent="Saving…";
+  try{
+    if(S.dirtyOv){S.ovSha=await writeJSON("shop/overrides.json",S.ov,S.ovSha,"Dashboard: update products");origOv=JSON.stringify(S.ov)}
+    if(S.dirtyCfg){S.cfgSha=await writeJSON("shop/config.json",S.cfg,S.cfgSha,"Dashboard: update settings");origCfg=JSON.stringify(S.cfg)}
+    updateSave();toast("Saved ✓ — the shop updates within a few minutes");
+  }catch(e){toast(e.status===409||e.status===422?"File changed elsewhere. Reload the page and redo your change.":e.message,true)}
+  finally{b.disabled=false;b.textContent="Save to GitHub"}
+};
+$("#discard").onclick=()=>{S.ov=JSON.parse(origOv);S.cfg=JSON.parse(origCfg);updateSave();render()};
+window.addEventListener("beforeunload",e=>{if(S.dirtyOv||S.dirtyCfg){e.preventDefault();e.returnValue=""}});
+$("#syncNow").onclick=async()=>{
+  try{await gh(`/repos/${S.repo}/actions/workflows/sync_shop.yml/dispatches`,{method:"POST",body:JSON.stringify({ref:S.branch})});toast("Sync started — new data in ~2-5 min");setTimeout(refreshRun,4000)}
+  catch(e){toast("Could not start sync: "+e.message,true)}
+};
+
+/* ---------- views ---------- */
+$("#tabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;S.tab=b.dataset.t;$$(".tab").forEach(x=>x.classList.toggle("on",x===b));render()};
+function render(){({overview:vOverview,products:vProducts,settings:vSettings,activity:vActivity})[S.tab]()}
+
+const EVT={new:["🆕 New product","pk"],out_of_stock:["⛔ Out of stock","red"],back_in_stock:["✅ Back in stock","grn"],removed:["🗑 Removed","red"],relisted:["♻ Relisted","grn"],price_up:["📈 Supplier price up","yl"],price_down:["📉 Supplier price down","cy"]};
+const evRow=e=>{const x=EVT[e.type]||[e.type,""];return `<div class="ev"><span class="pill ${x[1]}">${x[0]}</span><span class="tt">${esc(e.title)} <span class="hint">#${e.id} ${esc(e.detail||"")}</span></span><small>${ago(e.t)}</small></div>`};
+
+function vOverview(){
+  const act=S.products.filter(p=>!p.removed),inS=act.filter(p=>p.in_stock),oos=act.filter(p=>!p.in_stock);
+  const prom=inS.filter(hasLinks),unp=inS.filter(p=>!hasLinks(p));
+  const margins=inS.map(p=>(priceOf(p)||0)-(p.base_price_dzd||0)).filter(x=>x>0);
+  const avg=margins.length?Math.round(margins.reduce((a,b)=>a+b,0)/margins.length):0;
+  const r=S.run;const runTxt=r?`${r.status==="completed"?(r.conclusion==="success"?"✅ success":"❌ "+r.conclusion):"⏳ "+r.status} · ${ago(r.created_at)}`:"—";
+  const recent=S.changes.slice(0,8);
+  $("#view").innerHTML=`
+  <div class="stats">
+    <div class="stat"><b>${act.length}</b><span>Products on shop</span></div>
+    <div class="stat ok"><b>${inS.length}</b><span>In stock</span></div>
+    <div class="stat warn"><b>${oos.length}</b><span>Out of stock</span></div>
+    <div class="stat pk"><b>${act.filter(isNew).length}</b><span>New this week</span></div>
+    <div class="stat"><b>${S.products.filter(p=>p.removed).length}</b><span>Removed by supplier</span></div>
+    <div class="stat ok"><b>${fmt(avg)}</b><span>Avg profit / item (DZD)</span></div>
+  </div>
+  <div class="two">
+    <div class="box"><h3>Bot status</h3>
+      <p>Last sync: <b>${ago(S.meta.last_sync)}</b></p>
+      <p class="hint" style="margin-top:6px">Last workflow run: ${runTxt} ${r?`<a href="${esc(r.html_url)}" target="_blank" style="color:var(--cyan)">open ↗</a>`:""}</p>
+      <p class="hint" style="margin-top:6px">The bot checks Sawa9ly every 3 hours. Press <b>⟳ Sync now</b> to check immediately.</p></div>
+    <div class="box"><h3>Marketing</h3>
+      <p><b>${prom.length}</b> in-stock products have social links saved · <b>${unp.length}</b> not promoted yet.</p>
+      <p style="margin-top:10px"><button class="btn sm" id="goUnp">Show products not promoted</button> <button class="btn sm" id="goNew">Show new products</button></p></div>
+  </div>
+  <div class="box"><h3>Latest changes on Sawa9ly</h3>${recent.length?recent.map(evRow).join(""):'<p class="hint">Nothing yet. Changes appear here after the next sync.</p>'}
+    ${S.changes.length>8?'<p style="margin-top:10px"><button class="btn sm" id="goAct">See all activity</button></p>':""}</div>`;
+  const go=(t,f)=>{S.tab=t;if(f)S.f.flt=f;$$(".tab").forEach(x=>x.classList.toggle("on",x.dataset.t===t));render()};
+  $("#goUnp").onclick=()=>go("products","notpromoted");$("#goNew").onclick=()=>go("products","new");const ga=$("#goAct");if(ga)ga.onclick=()=>go("activity");
+}
+
+function vActivity(){
+  $("#view").innerHTML=`<div class="box"><h3>Activity log (latest ${S.changes.length})</h3>${S.changes.length?S.changes.map(evRow).join(""):'<p class="hint">No changes recorded yet.</p>'}</div>`;
+}
+
+/* products */
+const FLT={all:"All",instock:"In stock",oos:"Out of stock",new:"New (7 days)",removed:"Removed by supplier",hidden:"Hidden",featured:"Featured",promoted:"Has social links",notpromoted:"Not promoted yet",overridden:"Custom pricing"};
+function filteredProducts(){
+  const q=S.f.q.toLowerCase(),o=S.ov;
+  let l=S.products.filter(p=>{
+    if(q&&!(titleOf(p).toLowerCase().includes(q)||String(p.id)===q||(p.category||"").toLowerCase().includes(q)))return false;
+    const ov=o[p.id]||{};
+    switch(S.f.flt){
+      case"instock":return !p.removed&&p.in_stock;case"oos":return !p.removed&&!p.in_stock;case"new":return !p.removed&&isNew(p);
+      case"removed":return p.removed;case"hidden":return ov.hidden;case"featured":return ov.featured;
+      case"promoted":return hasLinks(p);case"notpromoted":return !p.removed&&p.in_stock&&!hasLinks(p);
+      case"overridden":return ov.price||ov.markup_percent!==undefined&&ov.markup_percent!==""||ov.markup_flat!==undefined&&ov.markup_flat!=="";
+      default:return true}
+  });
+  const s=S.f.sort;
+  if(s==="low")l.sort((a,b)=>(priceOf(a)??9e9)-(priceOf(b)??9e9));
+  else if(s==="high")l.sort((a,b)=>(priceOf(b)??0)-(priceOf(a)??0));
+  else if(s==="margin")l.sort((a,b)=>((priceOf(b)||0)-(b.base_price_dzd||0))-((priceOf(a)||0)-(a.base_price_dzd||0)));
+  else if(s==="name")l.sort((a,b)=>titleOf(a).localeCompare(titleOf(b)));
+  else l.sort((a,b)=>(Date.parse(b.first_seen||0)-Date.parse(a.first_seen||0))||b.id-a.id);
+  return l;
+}
+function vProducts(){
+  const list=filteredProducts();
+  $("#view").innerHTML=`
+  <div class="bar">
+    <input id="pq" placeholder="Search title, #id, category…" value="${esc(S.f.q)}">
+    <select id="pf">${Object.entries(FLT).map(([k,v])=>`<option value="${k}" ${S.f.flt===k?"selected":""}>${v}</option>`).join("")}</select>
+    <select id="ps">${[["new","Newest"],["margin","Highest profit"],["low","Price low→high"],["high","Price high→low"],["name","Name A→Z"]].map(([k,v])=>`<option value="${k}" ${S.f.sort===k?"selected":""}>${v}</option>`).join("")}</select>
+    <span class="hint">${list.length} products</span>
+  </div>
+  <div class="bulk ${S.sel.size?"show":""}" id="bulk"><b>${S.sel.size} selected</b>
+    <button class="btn sm" data-b="markup">Set markup %</button><button class="btn sm" data-b="flat">Set flat markup</button>
+    <button class="btn sm" data-b="feature">⭐ Feature</button><button class="btn sm" data-b="unfeature">Unfeature</button>
+    <button class="btn sm" data-b="hide">Hide</button><button class="btn sm" data-b="unhide">Unhide</button>
+    <button class="btn sm red" data-b="reset">Reset pricing</button><button class="btn sm" data-b="clear">Clear selection</button></div>
+  <div class="box tw"><table><thead><tr><th><input type="checkbox" id="selAll" style="width:auto"></th><th>Product</th><th>Cost</th><th>Your price</th><th>Profit</th><th>Status</th><th>Promo</th><th></th></tr></thead>
+  <tbody>${list.slice(0,S.limit).map(rowHTML).join("")||'<tr><td colspan="8" class="hint">No products match.</td></tr>'}</tbody></table>
+  ${list.length>S.limit?'<p style="text-align:center;margin-top:12px"><button class="btn" id="moreP">Show more</button></p>':""}</div>`;
+  $("#pq").oninput=e=>{S.f.q=e.target.value;clearTimeout(vProducts.t);vProducts.t=setTimeout(()=>{vProducts();const i=$("#pq");i.focus();i.setSelectionRange(99,99)},250)};
+  $("#pf").onchange=e=>{S.f.flt=e.target.value;S.limit=50;vProducts()};$("#ps").onchange=e=>{S.f.sort=e.target.value;vProducts()};
+  const mp=$("#moreP");if(mp)mp.onclick=()=>{S.limit+=50;vProducts()};
+  $("#selAll").onchange=e=>{list.slice(0,S.limit).forEach(p=>e.target.checked?S.sel.add(p.id):S.sel.delete(p.id));vProducts()};
+}
+function rowHTML(p){
+  const o=S.ov[p.id]||{},price=priceOf(p),profit=price!=null&&p.base_price_dzd!=null?price-p.base_price_dzd:null;
+  const pills=[p.removed?'<span class="pill red">Removed</span>':!p.in_stock?'<span class="pill red">Out of stock</span>':'<span class="pill grn">In stock</span>',
+    isNew(p)&&!p.removed?'<span class="pill pk">New</span>':"",o.hidden?'<span class="pill">Hidden</span>':"",o.featured?'<span class="pill yl">⭐</span>':"",o.price?'<span class="pill cy">Fixed price</span>':""].join("");
+  const l=o.links||{},dots=["facebook","instagram","tiktok","youtube","telegram","other"].filter(k=>l[k]).map(k=>`<span class="pill cy">${k.slice(0,2).toUpperCase()}</span>`).join("");
+  return `<tr><td><input type="checkbox" style="width:auto" data-sel="${p.id}" ${S.sel.has(p.id)?"checked":""}></td>
+  <td><div class="prod"><img loading="lazy" src="${siteBase()}/shop/${esc(p.image||"")}" alt=""><div><b>${esc(titleOf(p))}</b><small>#${p.id} · ${esc(p.category||"")}</small></div></div></td>
+  <td>${dz(p.base_price_dzd)}</td><td><b>${dz(price)}</b></td><td class="profit ${profit<0?"neg":""}">${profit==null?"—":(profit>0?"+":"")+fmt(profit)}</td>
+  <td>${pills}</td><td>${dots||'<span class="hint">—</span>'}</td><td><button class="btn sm" data-edit="${p.id}">Edit</button></td></tr>`;
+}
+$("#view").addEventListener("click",e=>{
+  const ed=e.target.closest("[data-edit]");if(ed){openEditor(+ed.dataset.edit);return}
+  const bb=e.target.closest("[data-b]");if(bb){bulk(bb.dataset.b)}
+});
+$("#view").addEventListener("change",e=>{
+  const s=e.target.closest("[data-sel]");if(s){const id=+s.dataset.sel;s.checked?S.sel.add(id):S.sel.delete(id);$("#bulk").classList.toggle("show",S.sel.size>0);$("#bulk b").textContent=S.sel.size+" selected"}
+});
+function setOv(id,fn){const o=S.ov[id]=S.ov[id]||{};fn(o);Object.keys(o).forEach(k=>{if(o[k]===""||o[k]===undefined||o[k]===false||(k==="links"&&!Object.values(o[k]||{}).some(Boolean)))delete o[k]});if(!Object.keys(o).length)delete S.ov[id]}
+function bulk(a){
+  const ids=[...S.sel];if(!ids.length)return;
+  if(a==="clear"){S.sel.clear();return vProducts()}
+  let v;
+  if(a==="markup"||a==="flat"){v=prompt(a==="markup"?"Markup % for the selected products (e.g. 25):":"Flat markup in DZD for the selected products (e.g. 800):");if(v===null||v===""||isNaN(+v))return}
+  if(a==="reset"&&!confirm("Remove custom pricing from "+ids.length+" products?"))return;
+  ids.forEach(id=>setOv(id,o=>{
+    if(a==="markup"){o.markup_percent=+v;delete o.price}if(a==="flat"){o.markup_flat=+v;delete o.price}
+    if(a==="feature")o.featured=true;if(a==="unfeature")o.featured=false;if(a==="hide")o.hidden=true;if(a==="unhide")o.hidden=false;
+    if(a==="reset"){delete o.markup_percent;delete o.markup_flat;delete o.price}}));
+  updateSave();vProducts();toast("Applied to "+ids.length+" products — remember to Save");
+}
+
+/* editor */
+const PLAT=[["facebook","Facebook"],["instagram","Instagram"],["tiktok","TikTok"],["youtube","YouTube"],["telegram","Telegram"],["other","Other"]];
+function openEditor(id){
+  const p=S.products.find(x=>x.id===id);if(!p)return;S.editing=id;const o=S.ov[id]||{},l=o.links||{};
+  $("#panel").innerHTML=`
+  <div class="hd"><img src="${siteBase()}/shop/${esc(p.image||"")}" alt=""><div style="flex:1;min-width:0"><b style="display:block;font-size:.95rem">${esc(p.title)}</b><small class="hint">#${p.id} · ${esc(p.category||"")} · cost ${dz(p.base_price_dzd)} ${p.in_stock?"":"· OUT OF STOCK"}</small></div><button id="pclose" style="font-size:1.6rem">×</button></div>
+  <div class="bd">
+    <label>Display title (optional – leave empty to use supplier title)</label><input id="e_title" value="${esc(o.title||"")}">
+    <div class="three">
+      <div><label>Markup % (empty = global ${+S.cfg.markup_percent||0}%)</label><input id="e_pct" type="number" step="any" value="${o.markup_percent??""}"></div>
+      <div><label>Flat markup (empty = global ${fmt(+S.cfg.markup_flat||0)})</label><input id="e_flat" type="number" step="any" value="${o.markup_flat??""}"></div>
+      <div><label>Fixed price (overrides)</label><input id="e_price" type="number" step="any" value="${o.price??""}"></div>
+    </div>
+    <div class="prev" id="e_prev"></div>
+    <div class="chk"><input type="checkbox" id="e_feat" ${o.featured?"checked":""}><span>⭐ Featured (shown in “Hot picks”)</span></div>
+    <div class="chk"><input type="checkbox" id="e_hide" ${o.hidden?"checked":""}><span>Hide from shop</span></div>
+    <label style="color:var(--cyan);margin-top:18px">Social links for this product (your posts / ads)</label>
+    ${PLAT.map(([k,n])=>`<div style="margin:4px 0"><input id="e_l_${k}" placeholder="${n} post / ad URL" value="${esc(l[k]||"")}"></div>`).join("")}
+    <label>Private note</label><textarea id="e_note">${esc(o.note||"")}</textarea>
+    <label style="color:var(--cyan);margin-top:18px">Share links (post these — preview shows photo + price)</label>
+    <div id="e_share"></div>
+    <label>Ready caption</label><textarea id="e_cap" style="min-height:110px"></textarea>
+    <button class="btn sm" id="copyCap">Copy caption</button>
+    <p class="hint" style="margin-top:10px">Share links end with <code>?src=platform</code>, so every WhatsApp order tells you where the customer came from.</p>
+  </div>
+  <div class="ft"><button class="btn pri" id="pok" style="flex:1">Apply</button><button class="btn red" id="preset">Reset</button></div>`;
+  $("#panel").classList.add("show");
+  const calc=()=>{
+    const tmp={...(S.ov[id]||{})},num=v=>v===""?undefined:+v;
+    const ov2={...S.ov,[id]:{...tmp,markup_percent:num($("#e_pct").value),markup_flat:num($("#e_flat").value),price:num($("#e_price").value)}};
+    const price=priceOf(p,ov2),profit=price!=null&&p.base_price_dzd!=null?price-p.base_price_dzd:null;
+    $("#e_prev").innerHTML=`Selling price: <b>${dz(price)}</b> · Profit: <b style="color:${profit<0?"var(--red)":"var(--green)"}">${profit==null?"—":fmt(profit)+" DZD"}</b> ${p.base_price_dzd&&profit!=null?`(${Math.round(profit/p.base_price_dzd*100)}%)`:""}`;
+    const base=siteBase(),title=($("#e_title").value||p.title).trim();
+    $("#e_share").innerHTML=[["facebook","Facebook"],["instagram","Instagram"],["tiktok","TikTok"],["whatsapp","WhatsApp"],["telegram","Telegram"],["youtube","YouTube"]].map(([k,n])=>{const u=`${base}/shop/p/${id}.html?src=${k}`;
+      return `<div class="lnk"><span>${n}</span><input readonly value="${u}"><button class="btn sm" data-copy="${u}">Copy</button><a class="btn sm" href="${u}" target="_blank" rel="noopener">Open</a></div>`}).join("");
+    $("#e_cap").value=`🔥 ${title}\n💰 ${price!=null?fmt(price)+" DZD":""}\n🚚 Livraison 58 wilayas — الدفع عند الاستلام\n👉 ${base}/shop/p/${id}.html?src=social`;
+  };
+  ["e_title","e_pct","e_flat","e_price"].forEach(i=>$("#"+i).oninput=calc);calc();
+  $("#pclose").onclick=closeEditor;
+  $("#copyCap").onclick=()=>navigator.clipboard.writeText($("#e_cap").value).then(()=>toast("Caption copied"));
+  $("#preset").onclick=()=>{delete S.ov[id];updateSave();closeEditor();render()};
+  $("#pok").onclick=()=>{
+    setOv(id,o=>{const n=v=>v===""?undefined:+v;
+      o.title=$("#e_title").value.trim();o.markup_percent=n($("#e_pct").value);o.markup_flat=n($("#e_flat").value);o.price=n($("#e_price").value);
+      o.featured=$("#e_feat").checked;o.hidden=$("#e_hide").checked;o.note=$("#e_note").value.trim();
+      o.links={};PLAT.forEach(([k])=>{const v=$("#e_l_"+k).value.trim();if(v)o.links[k]=v})});
+    updateSave();closeEditor();render();toast("Applied — remember to Save");
+  };
+}
+$("#panel").addEventListener("click",e=>{const c=e.target.closest("[data-copy]");if(c)navigator.clipboard.writeText(c.dataset.copy).then(()=>toast("Link copied"))});
+function closeEditor(){$("#panel").classList.remove("show");S.editing=null}
+
+/* settings */
+function vSettings(){
+  const c=S.cfg,s=c.socials||{},px=c.pixel||{};
+  $("#view").innerHTML=`
+  <div class="two">
+  <div class="box"><h3>💰 Pricing (applies to every product)</h3>
+    <div class="three"><div><label>Markup %</label><input data-c="markup_percent" type="number" step="any" value="${c.markup_percent??0}"></div>
+    <div><label>Flat markup (DZD)</label><input data-c="markup_flat" type="number" step="any" value="${c.markup_flat??0}"></div>
+    <div><label>Round to (DZD)</label><input data-c="round_to" type="number" value="${c.round_to??50}"></div></div>
+    <p class="hint" style="margin-top:8px">Price = supplier price × (1 + %) + flat, rounded. Individual products can override this in the Products tab.</p>
+    <div class="prev" id="s_prev"></div></div>
+  <div class="box"><h3>🚚 Delivery & coupons</h3>
+    <div class="two"><div><label>Default delivery fee (DZD)</label><input data-c="delivery_fee" type="number" value="${c.delivery_fee??0}"></div>
+    <div><label>Free delivery over (DZD, 0 = off)</label><input data-c="free_shipping_over" type="number" value="${c.free_shipping_over??0}"></div></div>
+    <label>Fee per wilaya (one per line: code:fee — e.g. 16:400)</label><textarea id="s_fees">${Object.entries(c.delivery_fees||{}).map(([k,v])=>k+":"+v).join("\n")}</textarea>
+    <label>Coupons (one per line: CODE:percent — e.g. WELCOME10:10)</label><textarea id="s_coupons">${(c.coupons||[]).map(k=>k.code+":"+k.percent).join("\n")}</textarea></div>
+  </div>
+  <div class="box"><h3>🏪 Store</h3>
+    <div class="two"><div><label>Store name</label><input data-c="store_name" value="${esc(c.store_name||"")}"></div>
+    <div><label>WhatsApp number (213XXXXXXXXX, no +)</label><input data-c="whatsapp" value="${esc(c.whatsapp||"")}"></div></div>
+    <label>Tagline (English)</label><input data-c="tagline" value="${esc(c.tagline||"")}">
+    <label>Announcement bar (empty = hidden)</label><input data-c="announcement" value="${esc(c.announcement||"")}">
+    <label>Site URL</label><input data-c="site_url" value="${esc(c.site_url||"")}"></div>
+  <div class="two">
+  <div class="box"><h3>🔗 Your social pages</h3>
+    ${["instagram","facebook","tiktok","telegram"].map(k=>`<label>${k}</label><input data-s="${k}" value="${esc(s[k]||"")}" placeholder="https://...">`).join("")}</div>
+  <div class="box"><h3>📊 Tracking (optional)</h3>
+    <label>Meta (Facebook) Pixel ID</label><input data-p="meta" value="${esc(px.meta||"")}">
+    <label>Google Analytics ID (G-XXXX)</label><input data-p="ga" value="${esc(px.ga||"")}">
+    <p class="hint" style="margin-top:8px">Lets you run Facebook / TikTok-style ads and see which ones sell.</p></div></div>`;
+  const prev=()=>{const sample=S.products.find(p=>!p.removed&&p.base_price_dzd)||{id:0,base_price_dzd:2000};$("#s_prev").innerHTML=`Example: supplier ${dz(sample.base_price_dzd)} → your price <b style="color:var(--yellow)">${dz(priceOf({...sample,id:-1}))}</b>`};prev();
+  $("#view").oninput=e=>{
+    const t=e.target;
+    if(t.dataset.c){const v=t.type==="number"?(t.value===""?0:+t.value):t.value;S.cfg[t.dataset.c]=v}
+    else if(t.dataset.s){S.cfg.socials={...(S.cfg.socials||{}),[t.dataset.s]:t.value.trim()}}
+    else if(t.dataset.p){S.cfg.pixel={...(S.cfg.pixel||{}),[t.dataset.p]:t.value.trim()}}
+    else if(t.id==="s_fees"){const o={};t.value.split("\n").forEach(l=>{const [k,v]=l.split(":");if(k&&v!==undefined&&v.trim()!==""&&!isNaN(+v))o[k.trim().padStart(2,"0")]=+v});S.cfg.delivery_fees=o}
+    else if(t.id==="s_coupons"){S.cfg.coupons=t.value.split("\n").map(l=>{const [k,v]=l.split(":");return k&&v&&!isNaN(+v)?{code:k.trim().toUpperCase(),percent:+v}:null}).filter(Boolean)}
+    prev();updateSave();
+  };
+}
+start();
+</script>
+</body>
+</html>
