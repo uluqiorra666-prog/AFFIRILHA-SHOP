@@ -2,15 +2,25 @@ name: Sync Sawa9ly Shop
 
 on:
   schedule:
-    - cron: "0 */6 * * *"
-  workflow_dispatch:
+    - cron: "0 */3 * * *"        # every 3 hours
+  workflow_dispatch:             # "Sync now" button in admin.html / Actions tab
+  push:
+    branches: [main]
+    paths:
+      - "shop/overrides.json"    # saved from the dashboard -> rebuild share pages only
+      - "shop/config.json"
 
 permissions:
   contents: write
 
+concurrency:
+  group: sync-shop
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,18 +33,24 @@ jobs:
       - name: Install dependencies
         run: pip install requests beautifulsoup4
 
-      - name: Run scraper and download images
+      - name: Rebuild share pages only (dashboard save)
+        if: github.event_name == 'push'
+        run: python bot/sync_bot.py --pages-only
+
+      - name: Scrape Sawa9ly and detect changes
+        if: github.event_name != 'push'
         env:
           SAWA9LY_EMAIL: ${{ secrets.SAWA9LY_EMAIL }}
           SAWA9LY_PASSWORD: ${{ secrets.SAWA9LY_PASSWORD }}
         run: python bot/sync_bot.py
 
-      - name: Commit updated products and images
+      - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A shop/
+          git add -A shop/ sitemap.xml robots.txt
           if ! git diff --staged --quiet; then
-            git commit -m "Sync catalog and images"
+            git commit -m "Sync catalog"
+            git pull --rebase origin main
             git push
           fi
