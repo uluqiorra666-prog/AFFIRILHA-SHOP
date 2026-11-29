@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Sitemap: https://uluqiorra666-prog.github.io/sawa9ly-shop/sitemap.xml
