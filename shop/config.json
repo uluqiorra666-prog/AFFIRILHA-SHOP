@@ -1,8 +1,19 @@
 {
   "store_name": "AFFIRILHA",
-  "tagline": "Streetwear vibes. Smart gadgets. Delivered across Algeria.",
-  "whatsapp": "21357982214",
+  "tagline": "Street vibes. Smart gadgets. Delivered across Algeria.",
+  "announcement": "🔥 New drops every day · Cash on delivery in all 58 wilayas",
+  "site_url": "https://uluqiorra666-prog.github.io/sawa9ly-shop",
+  "whatsapp": "213000000000",
   "currency": "DZD",
+  "markup_percent": 0,
   "markup_flat": 500,
-  "markup_percent": 0
+  "round_to": 50,
+  "delivery_fee": 600,
+  "free_shipping_over": 8000,
+  "delivery_fees": {},
+  "coupons": [
+    { "code": "WELCOME10", "percent": 10 }
+  ],
+  "socials": { "instagram": "", "facebook": "", "tiktok": "", "telegram": "" },
+  "pixel": { "meta": "", "ga": "" }
 }
