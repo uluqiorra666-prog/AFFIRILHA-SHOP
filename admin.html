@@ -12,6 +12,7 @@
 --orange:#ff8a00;--yellow:#ffe600;--pink:#ff1fd1;--cyan:#13e6ff;--green:#39ff14;--red:#ff5a5a}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:Rubik,system-ui,sans-serif;min-height:100vh;padding-bottom:80px}
+a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
 input,select,textarea{font:inherit;background:#0c0c0c;border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);outline:none;width:100%}
 input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
@@ -116,7 +117,7 @@ tr:hover td{background:#171717}
     <h1 class="graf">AFFIRILHA · OWNER</h1>
     <div class="tabs" id="tabs">
       <button class="tab on" data-t="overview">Overview</button><button class="tab" data-t="products">Products</button>
-      <button class="tab" data-t="settings">Settings</button><button class="tab" data-t="activity">Activity</button>
+      <button class="tab" data-t="orders">Orders</button><button class="tab" data-t="suppliers">Suppliers</button><button class="tab" data-t="settings">Settings</button><button class="tab" data-t="activity">Activity</button>
     </div>
     <div class="sp"></div>
     <a class="btn sm" id="viewShop" target="_blank" rel="noopener">View shop ↗</a>
@@ -130,6 +131,7 @@ tr:hover td{background:#171717}
 <aside class="panel" id="panel"></aside>
 <div class="save" id="savebar"><span>You have unsaved changes</span><button class="btn grn" id="saveAll">Save to GitHub</button><button class="btn" id="discard">Discard</button></div>
 
+<script src="sb.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -232,7 +234,7 @@ $("#syncNow").onclick=async()=>{
 
 /* ---------- views ---------- */
 $("#tabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;S.tab=b.dataset.t;$$(".tab").forEach(x=>x.classList.toggle("on",x===b));render()};
-function render(){({overview:vOverview,products:vProducts,settings:vSettings,activity:vActivity})[S.tab]()}
+function render(){({overview:vOverview,products:vProducts,orders:vOrders,suppliers:vSuppliers,settings:vSettings,activity:vActivity})[S.tab]()}
 
 const EVT={new:["🆕 New product","pk"],out_of_stock:["⛔ Out of stock","red"],back_in_stock:["✅ Back in stock","grn"],removed:["🗑 Removed","red"],relisted:["♻ Relisted","grn"],price_up:["📈 Supplier price up","yl"],price_down:["📉 Supplier price down","cy"]};
 const evRow=e=>{const x=EVT[e.type]||[e.type,""];return `<div class="ev"><span class="pill ${x[1]}">${x[0]}</span><span class="tt">${esc(e.title)} <span class="hint">#${e.id} ${esc(e.detail||"")}</span></span><small>${ago(e.t)}</small></div>`};
@@ -422,6 +424,10 @@ function vSettings(){
     <label>Tagline (English)</label><input data-c="tagline" value="${esc(c.tagline||"")}">
     <label>Announcement bar (empty = hidden)</label><input data-c="announcement" value="${esc(c.announcement||"")}">
     <label>Site URL</label><input data-c="site_url" value="${esc(c.site_url||"")}"></div>
+  <div class="box"><h3>🛒 Orders & suppliers backend (Supabase)</h3>
+    <div class="two"><div><label>Project URL</label><input data-sb="url" value="${esc((c.supabase||{}).url||"")}" placeholder="https://xxxx.supabase.co"></div>
+    <div><label>Anon (public) key</label><input data-sb="anon_key" value="${esc((c.supabase||{}).anon_key||"")}" placeholder="eyJ..."></div></div>
+    <p class="hint" style="margin-top:8px">Both values are safe to be public. Never paste the <b>service_role</b> key here. Follow SETUP.md to create the project.</p></div>
   <div class="two">
   <div class="box"><h3>🔗 Your social pages</h3>
     ${["instagram","facebook","tiktok","telegram"].map(k=>`<label>${k}</label><input data-s="${k}" value="${esc(s[k]||"")}" placeholder="https://...">`).join("")}</div>
@@ -435,11 +441,83 @@ function vSettings(){
     if(t.dataset.c){const v=t.type==="number"?(t.value===""?0:+t.value):t.value;S.cfg[t.dataset.c]=v}
     else if(t.dataset.s){S.cfg.socials={...(S.cfg.socials||{}),[t.dataset.s]:t.value.trim()}}
     else if(t.dataset.p){S.cfg.pixel={...(S.cfg.pixel||{}),[t.dataset.p]:t.value.trim()}}
+    else if(t.dataset.sb){S.cfg.supabase={...(S.cfg.supabase||{}),[t.dataset.sb]:t.value.trim()}}
     else if(t.id==="s_fees"){const o={};t.value.split("\n").forEach(l=>{const [k,v]=l.split(":");if(k&&v!==undefined&&v.trim()!==""&&!isNaN(+v))o[k.trim().padStart(2,"0")]=+v});S.cfg.delivery_fees=o}
     else if(t.id==="s_coupons"){S.cfg.coupons=t.value.split("\n").map(l=>{const [k,v]=l.split(":");return k&&v&&!isNaN(+v)?{code:k.trim().toUpperCase(),percent:+v}:null}).filter(Boolean)}
     prev();updateSave();
   };
 }
+/* ---------- orders & suppliers (Supabase) ---------- */
+S.sbAdmin=null;
+async function sbReady(){
+  const c=S.cfg.supabase||{};
+  if(!SB.init(c.url,c.anon_key)){
+    $("#view").innerHTML='<div class="box"><h3>Orders backend not connected yet</h3><p class="hint">Create the free Supabase project (see SETUP.md), then paste its URL and anon key in <b>Settings → Orders & suppliers backend</b> and save.</p></div>';return false}
+  if(!SB.session){
+    $("#view").innerHTML=`<div class="box" style="max-width:420px"><h3>Owner login (orders database)</h3><p class="hint">Use the owner email and password you created in Supabase.</p>
+      <label>Email</label><input id="sb_e" type="email"><label>Password</label><input id="sb_p" type="password">
+      <button class="btn pri" id="sb_go" style="margin-top:14px;width:100%">Log in</button></div>`;
+    $("#sb_go").onclick=async()=>{try{await SB.signIn($("#sb_e").value.trim(),$("#sb_p").value);S.sbAdmin=null;render()}catch(e){toast(e.message,true)}};return false}
+  if(S.sbAdmin===null){try{S.sbAdmin=await SB.rpc("am_i_admin")}catch(e){S.sbAdmin=false}}
+  if(!S.sbAdmin){$("#view").innerHTML='<div class="box"><h3>This account is not the owner</h3><p class="hint">Run the last SQL line from SETUP.md with your email, then log in again.</p><button class="btn" id="sb_out">Log out</button></div>';$("#sb_out").onclick=()=>{SB.signOut();S.sbAdmin=null;render()};return false}
+  return true;
+}
+const ISTAT={pending:["Waiting","yl"],placing:["Placing…","cy"],placed:["Placed on Sawa9ly","grn"],failed:["FAILED","red"],confirmed:["Confirmed","cy"],shipped:["Shipped","cy"],delivered:["Delivered","grn"],cancelled:["Cancelled","red"]};
+S.of="all";
+async function vOrders(){
+  $("#view").innerHTML='<p class="hint">Loading…</p>';
+  if(!await sbReady())return;
+  let orders,settings;
+  try{[orders,settings]=await Promise.all([SB.select("orders","select=*,order_items(*)&order=id.desc&limit=100"),SB.select("settings","select=key,value")])}catch(e){$("#view").innerHTML='<div class="box">Could not load orders: '+esc(e.message)+'</div>';return}
+  const set=Object.fromEntries(settings.map(r=>[r.key,r.value]));
+  const bad=o=>o.order_items.some(i=>i.source==="sawa9ly"&&["failed","placing"].includes(i.fulfil_status));
+  const waiting=orders.filter(o=>o.order_items.some(i=>i.source==="sawa9ly"&&i.fulfil_status==="pending")).length;
+  const list=orders.filter(o=>S.of==="all"||(S.of==="attn"&&bad(o))||(S.of==="open"&&["new","processing"].includes(o.status)));
+  $("#view").innerHTML=`
+  <div class="stats">
+    <div class="stat"><b>${orders.length}</b><span>Latest orders</span></div>
+    <div class="stat warn"><b>${orders.filter(bad).length}</b><span>Need your attention</span></div>
+    <div class="stat pk"><b>${waiting}</b><span>Waiting for the bot</span></div>
+    <div class="stat ok"><b>${fmt(orders.reduce((a,o)=>a+(o.status==="cancelled"?0:o.total),0))}</b><span>Order value (DZD)</span></div>
+  </div>
+  <div class="box"><h3>🤖 Automatic ordering on Sawa9ly</h3>
+    <div class="bar"><label class="chk" style="margin:0"><input type="checkbox" id="ap" ${set.auto_place===true?"checked":""} style="width:auto"><span><b>${set.auto_place===true?"ON":"OFF"}</b> — the bot places new Sawa9ly orders automatically</span></label>
+    <span class="hint">Daily limit</span><input id="cap" type="number" min="0" style="max-width:90px" value="${+set.daily_cap||30}"><button class="btn sm" id="capSave">Save limit</button></div>
+    <p class="hint">Turn it OFF to stop all automatic ordering instantly (orders keep arriving here). The bot runs every ~10 minutes.</p></div>
+  <div class="bar"><select id="of"><option value="all">All orders</option><option value="attn">Need attention</option><option value="open">Open</option></select><button class="btn sm" id="rf">⟳ Refresh</button></div>
+  ${list.map(o=>{const ph=String(o.phone).replace(/\D/g,"").replace(/^0/,"213");return `<div class="box"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+    <b>#${o.id}</b><span class="hint">${new Date(o.created_at).toLocaleString()}</span><b>${esc(o.customer_name)}</b><span>📞 ${esc(o.phone)}</span><span>📍 ${esc(o.wilaya)}</span>
+    ${o.src?`<span class="pill cy">src: ${esc(o.src)}</span>`:""}<div class="sp"></div><b class="profit">${dz(o.total)}</b>
+    <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${ph}">💬 Customer</a></div>
+    <p class="hint" style="margin-bottom:8px">🏠 ${esc(o.address)}${o.note?" · 📝 "+esc(o.note):""}</p>
+    ${o.order_items.sort((a,b)=>a.id-b.id).map(i=>{const st=ISTAT[i.fulfil_status]||[i.fulfil_status,""];
+      return `<div class="ev"><span class="pill ${i.source==="sawa9ly"?"yl":"pk"}">${i.source==="sawa9ly"?"Sawa9ly":"Supplier"}</span><span class="tt">${esc(i.title)} × ${i.qty} · ${dz(i.unit_price*i.qty)}${i.external_ref?` <span class="hint">ref ${esc(i.external_ref)}</span>`:""}${i.error?` <span style="color:var(--red)" class="hint">⚠ ${esc(i.error)}</span>`:""}</span>
+      <span class="pill ${st[1]}">${st[0]}</span>
+      ${i.source==="sawa9ly"&&["failed","placing"].includes(i.fulfil_status)?`<button class="btn sm" data-oi="${i.id}" data-act="retry">Retry</button>`:""}
+      ${i.source==="sawa9ly"&&["failed","pending","placing"].includes(i.fulfil_status)?`<button class="btn sm" data-oi="${i.id}" data-act="placed">Mark placed</button>`:""}
+      ${!["cancelled","delivered"].includes(i.fulfil_status)?`<button class="btn sm red" data-oi="${i.id}" data-act="cancel">Cancel</button>`:""}</div>`}).join("")}</div>`}).join("")||'<div class="box hint">No orders here.</div>'}`;
+  $("#of").value=S.of;$("#of").onchange=e=>{S.of=e.target.value;vOrders()};$("#rf").onclick=vOrders;
+  $("#ap").onchange=async e=>{try{await SB.update("settings","key=eq.auto_place",{value:e.target.checked});toast(e.target.checked?"Automatic ordering ON":"Automatic ordering OFF");vOrders()}catch(err){toast(err.message,true)}};
+  $("#capSave").onclick=async()=>{try{await SB.update("settings","key=eq.daily_cap",{value:Math.max(0,+$("#cap").value||0)});toast("Saved ✓")}catch(err){toast(err.message,true)}};
+  $("#view").onclick=async e=>{const b=e.target.closest("[data-oi]");if(!b)return;const id=b.dataset.oi,a=b.dataset.act;
+    try{
+      if(a==="retry")await SB.update("order_items","id=eq."+id,{fulfil_status:"pending",attempts:0,error:null});
+      if(a==="placed"){const ref=prompt("Sawa9ly order number (optional):","")??null;if(ref===null)return;await SB.update("order_items","id=eq."+id,{fulfil_status:"placed",external_ref:ref||"manual",error:null})}
+      if(a==="cancel"){if(!confirm("Cancel this item? (It will not be ordered.)"))return;await SB.update("order_items","id=eq."+id,{fulfil_status:"cancelled"})}
+      vOrders()}catch(err){toast(err.message,true)}};
+}
+async function vSuppliers(){
+  $("#view").innerHTML='<p class="hint">Loading…</p>';
+  if(!await sbReady())return;
+  let rows;try{rows=await SB.select("suppliers","select=*,sp_products(count)&order=created_at.desc")}catch(e){$("#view").innerHTML='<div class="box">'+esc(e.message)+'</div>';return}
+  const base=siteBase();
+  $("#view").innerHTML=`<div class="box tw"><h3>Suppliers (${rows.length})</h3><table><thead><tr><th>Store</th><th>WhatsApp</th><th>Products</th><th>Status</th><th>Joined</th><th></th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><b>${esc(r.store_name)}</b><br><small class="hint">${esc(r.slug)} · <a style="color:var(--cyan)" target="_blank" rel="noopener" href="${base}/?store=${esc(r.slug)}">open ↗</a></small></td><td>${esc(r.whatsapp||"")}</td>
+  <td>${(r.sp_products&&r.sp_products[0]&&r.sp_products[0].count)||0}</td><td><span class="pill ${r.status==="approved"?"grn":r.status==="pending"?"yl":"red"}">${r.status}</span></td><td class="hint">${new Date(r.created_at).toLocaleDateString()}</td>
+  <td>${r.status!=="approved"?`<button class="btn sm" data-sup="${r.id}" data-st="approved">Approve</button>`:""} ${r.status!=="suspended"?`<button class="btn sm red" data-sup="${r.id}" data-st="suspended">Suspend</button>`:""}</td></tr>`).join("")||'<tr><td colspan="6" class="hint">No suppliers have signed up yet. Share <b>'+base+'/supplier.html</b>.</td></tr>'}</tbody></table></div>`;
+  $("#view").onclick=async e=>{const b=e.target.closest("[data-sup]");if(!b)return;try{await SB.update("suppliers","id=eq."+b.dataset.sup,{status:b.dataset.st});toast("Updated ✓ — their products appear on the shop within seconds");vSuppliers()}catch(err){toast(err.message,true)}};
+}
+
 start();
 </script>
 </body>

@@ -191,6 +191,7 @@ footer .graf{font-size:1.6rem;display:block;margin-bottom:8px}
   </div>
 </div>
 <div class="marquee"><div id="mq"></div></div>
+<div class="wrap"><div id="storeBanner" class="contact" hidden style="padding:18px;margin-top:6px"></div></div>
 
 <div class="wrap">
   <section id="hot" hidden>
@@ -257,11 +258,12 @@ footer .graf{font-size:1.6rem;display:block;margin-bottom:8px}
 
 <footer>
   <span class="graf" id="fname">AFFIRILHA</span>
-  <span data-i="foot"></span> · © <span id="yr"></span>
+  <span data-i="foot"></span> · © <span id="yr"></span><br><a href="supplier.html" style="color:var(--yellow);display:inline-block;margin-top:10px" data-i="sell"></a>
 </footer>
 
 <a class="fab" id="fab" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
 <div class="toast" id="toast"></div>
+<div class="veil" id="doneV"><div class="modal" id="doneBox" style="display:block;max-width:420px;padding:30px;text-align:center"></div></div>
 
 <div class="veil" id="pv"><div class="modal" id="pm"></div></div>
 <div class="veil" id="cv" style="padding:0"></div>
@@ -283,6 +285,7 @@ footer .graf{font-size:1.6rem;display:block;margin-bottom:8px}
   </div>
 </aside>
 
+<script src="sb.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -303,7 +306,7 @@ contact:"Need help?",contact_d:"Message us on WhatsApp for questions, bulk order
 add:"Add to cart",sold:"Sold out",order:"Order this on WhatsApp",share:"Share",copied:"Link copied",related:"You may also like",newt:"NEW",
 cart_title:"YOUR CART",empty:"Your cart is empty.",coupon:"Coupon code",apply:"Apply",subtotal:"Subtotal",discount:"Discount",delivery:"Delivery",free:"Free",total:"Total",
 name:"Full name",phone:"Phone (05/06/07...)",wilaya:"Wilaya",address:"Address / commune",note:"Note (optional)",checkout:"Order on WhatsApp",
-e_name:"Please enter your name.",e_phone:"Enter a valid Algerian phone number.",e_wil:"Choose your wilaya.",e_addr:"Enter your address.",bad_cp:"Invalid coupon",ok_cp:"Coupon applied",nowa:"WhatsApp number not set yet (edit shop/config.json).",nocat:"Catalog not synced yet."},
+e_name:"Please enter your name.",e_phone:"Enter a valid Algerian phone number.",e_wil:"Choose your wilaya.",e_addr:"Enter your address.",bad_cp:"Invalid coupon",ok_cp:"Coupon applied",nowa:"WhatsApp number not set yet (edit shop/config.json).",sell:"🏪 Sell with us — open your store",all_stores:"All stores",page:"Product page",done_t:"Order received!",done_d:"We will call or message you to confirm your order and the delivery time.",done_wa:"Hello, about my order",close:"Close",order_fail:"Connection problem, sending on WhatsApp instead.",nocat:"Catalog not synced yet."},
 fr:{nav_shop:"Boutique",nav_how:"Comment ça marche",nav_faq:"FAQ",nav_contact:"Contact",search:"Rechercher...",cart:"Panier",
 tagline:"Style street. Gadgets malins. Livré partout en Algérie.",hero_cta:"Acheter",hero_cta2:"Comment ça marche",
 b1:"Livraison 58 wilayas",b2:"Paiement à la livraison",b3:"Commande sur WhatsApp",hot:"Coups de cœur",cats:"Catégories",shop_all:"Tous les produits",
@@ -315,7 +318,7 @@ contact:"Besoin d'aide ?",contact_d:"Écrivez-nous sur WhatsApp pour toute quest
 add:"Ajouter au panier",sold:"Épuisé",order:"Commander sur WhatsApp",share:"Partager",copied:"Lien copié",related:"Vous aimerez aussi",newt:"NEW",
 cart_title:"VOTRE PANIER",empty:"Votre panier est vide.",coupon:"Code promo",apply:"Appliquer",subtotal:"Sous-total",discount:"Remise",delivery:"Livraison",free:"Gratuite",total:"Total",
 name:"Nom complet",phone:"Téléphone (05/06/07...)",wilaya:"Wilaya",address:"Adresse / commune",note:"Note (optionnel)",checkout:"Commander sur WhatsApp",
-e_name:"Entrez votre nom.",e_phone:"Numéro algérien invalide.",e_wil:"Choisissez votre wilaya.",e_addr:"Entrez votre adresse.",bad_cp:"Code invalide",ok_cp:"Code appliqué",nowa:"Numéro WhatsApp non défini (shop/config.json).",nocat:"Catalogue pas encore synchronisé."},
+e_name:"Entrez votre nom.",e_phone:"Numéro algérien invalide.",e_wil:"Choisissez votre wilaya.",e_addr:"Entrez votre adresse.",bad_cp:"Code invalide",ok_cp:"Code appliqué",nowa:"Numéro WhatsApp non défini (shop/config.json).",sell:"🏪 Vendez avec nous — ouvrez votre boutique",all_stores:"Toutes les boutiques",page:"Page produit",done_t:"Commande reçue !",done_d:"Nous vous appellerons ou écrirons pour confirmer la commande et la livraison.",done_wa:"Bonjour, à propos de ma commande",close:"Fermer",order_fail:"Problème de connexion, envoi sur WhatsApp à la place.",nocat:"Catalogue pas encore synchronisé."},
 ar:{nav_shop:"المتجر",nav_how:"كيف تطلب",nav_faq:"أسئلة شائعة",nav_contact:"اتصل بنا",search:"ابحث عن منتج...",cart:"السلة",
 tagline:"ستايل ستريت. أجهزة ذكية. توصيل لكل الجزائر.",hero_cta:"تسوّق الآن",hero_cta2:"كيف تطلب",
 b1:"توصيل لـ 58 ولاية",b2:"الدفع عند الاستلام",b3:"اطلب عبر واتساب",hot:"الأكثر طلباً",cats:"الأصناف",shop_all:"كل المنتجات",
@@ -327,13 +330,13 @@ contact:"تحتاج مساعدة؟",contact_d:"راسلنا على واتساب 
 add:"أضف إلى السلة",sold:"نفد المخزون",order:"اطلب هذا عبر واتساب",share:"مشاركة",copied:"تم نسخ الرابط",related:"قد يعجبك أيضاً",newt:"جديد",
 cart_title:"سلّتك",empty:"السلة فارغة.",coupon:"كود الخصم",apply:"تطبيق",subtotal:"المجموع الفرعي",discount:"الخصم",delivery:"التوصيل",free:"مجاني",total:"الإجمالي",
 name:"الاسم الكامل",phone:"الهاتف (05/06/07...)",wilaya:"الولاية",address:"العنوان / البلدية",note:"ملاحظة (اختياري)",checkout:"اطلب عبر واتساب",
-e_name:"أدخل اسمك.",e_phone:"أدخل رقم هاتف جزائري صحيح.",e_wil:"اختر ولايتك.",e_addr:"أدخل عنوانك.",bad_cp:"كود غير صالح",ok_cp:"تم تطبيق الخصم",nowa:"رقم واتساب غير مضبوط بعد (shop/config.json).",nocat:"لم تتم مزامنة الكتالوج بعد."}
+e_name:"أدخل اسمك.",e_phone:"أدخل رقم هاتف جزائري صحيح.",e_wil:"اختر ولايتك.",e_addr:"أدخل عنوانك.",bad_cp:"كود غير صالح",ok_cp:"تم تطبيق الخصم",nowa:"رقم واتساب غير مضبوط بعد (shop/config.json).",sell:"🏪 بع معنا — افتح متجرك",all_stores:"كل المتاجر",page:"صفحة المنتج",done_t:"تم استلام طلبك!",done_d:"سنتصل بك أو نراسلك لتأكيد الطلب وموعد التوصيل.",done_wa:"مرحباً، بخصوص طلبي",close:"إغلاق",order_fail:"مشكلة في الاتصال، سيتم الإرسال عبر واتساب.",nocat:"لم تتم مزامنة الكتالوج بعد."}
 };
 
 let CFG={store_name:"AFFIRILHA",tagline:"",announcement:"",whatsapp:"",markup_percent:0,markup_flat:0,round_to:50,delivery_fee:600,free_shipping_over:0,delivery_fees:{},coupons:[],socials:{},pixel:{}};
 let OV={},PRODUCTS=[];
 let lang=LS.get("aff_lang",(navigator.language||"en").slice(0,2));if(!T[lang])lang="en";
-let state={cat:"All",q:"",sort:"new",stock:false,limit:24};
+let state={cat:"All",q:"",sort:"new",stock:false,limit:24,store:""};
 let cart={};try{cart=JSON.parse(LS.get("aff_cart","{}"))}catch(e){}
 let coupon=null;
 const t=k=>(T[lang][k]??T.en[k]??k);
@@ -341,6 +344,7 @@ const fmt=n=>n==null?"—":Number(n).toLocaleString("fr-FR").replace(/ | /g,"
 
 /* pricing — keep identical to admin.html and bot */
 function priceOf(p){
+  if(p.source==="supplier")return p.price;
   const o=OV[p.id]||{};
   if(+o.price>0)return Math.round(+o.price);
   if(p.base_price_dzd==null)return null;
@@ -352,7 +356,7 @@ function priceOf(p){
 const titleOf=p=>(OV[p.id]&&OV[p.id].title)||p.title||"";
 const visible=()=>PRODUCTS.filter(p=>!p.removed&&!(OV[p.id]&&OV[p.id].hidden));
 const isNew=p=>p.first_seen&&Date.now()-Date.parse(p.first_seen)<7*864e5;
-const imgSrc=s=>"./shop/"+esc(s||"");
+const imgSrc=s=>/^https?:/.test(s||"")?esc(s):"./shop/"+esc(s||"");
 
 /* i18n */
 function applyLang(){
@@ -362,7 +366,7 @@ function applyLang(){
   $$("#lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
   if(CFG.tagline&&lang==="en")$("#tagline").textContent=CFG.tagline;
   const cw=$("#cwil"),cur=cw.value;cw.innerHTML=`<option value="">${t("wilaya")}</option>`+WIL.map((w,i)=>`<option value="${String(i+1).padStart(2,"0")}">${String(i+1).padStart(2,"0")} - ${w}</option>`).join("");cw.value=cur;
-  buildChips();render();drawCart();
+  buildChips();render();drawCart();showStoreBanner();
 }
 
 /* tracking */
@@ -379,6 +383,12 @@ async function load(){
   CFG=Object.assign(CFG,await jget("./shop/config.json",{}));
   OV=await jget("./shop/overrides.json",{});
   PRODUCTS=await jget("./shop/products.json",[]);
+  if(CFG.supabase&&CFG.supabase.url&&CFG.supabase.anon_key){
+    SB.init(CFG.supabase.url,CFG.supabase.anon_key);
+    try{const rows=await SB.select("sp_products","select=*,suppliers(store_name,slug,whatsapp)&order=created_at.desc&limit=1000");
+      PRODUCTS=PRODUCTS.concat(rows.map(r=>({id:r.id,source:"supplier",title:r.title,category:r.category||"Marketplace",price:r.price,image:(r.images||[])[0]||"",gallery:r.images||[],description:r.description||"",in_stock:r.in_stock,removed:false,first_seen:r.created_at,supplier:r.suppliers})))}catch(e){}
+  }
+  state.store=new URLSearchParams(location.search).get("store")||"";
   const src=new URLSearchParams(location.search).get("src");if(src)SS.set("aff_src",src);
   document.title=CFG.store_name+" — Street Store Algeria";$("#fname").textContent=CFG.store_name;
   const sn=$("#storeName");if(sn)sn.textContent=CFG.store_name;
@@ -396,6 +406,11 @@ async function load(){
 function waLink(text){const n=(CFG.whatsapp||"").replace(/\D/g,"");return n?`https://wa.me/${n}${text?"?text="+encodeURIComponent(text):""}`:"#"}
 
 /* shop */
+function showStoreBanner(){
+  const b=$("#storeBanner");if(!state.store){b.hidden=true;return}
+  const sp=PRODUCTS.find(p=>p.supplier&&p.supplier.slug===state.store);
+  b.hidden=false;b.innerHTML=`<b style="font-size:1.1rem">🏪 ${esc(sp?sp.supplier.store_name:state.store)}</b> · <a href="./" style="color:var(--cyan)">${t("all_stores")}</a>`;
+}
 function buildChips(){
   const vis=visible();const cats=["All",...new Set(vis.map(p=>p.category).filter(Boolean))];
   $("#chips").innerHTML=cats.map(c=>`<button class="chip ${c===state.cat?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
@@ -404,10 +419,10 @@ function buildChips(){
   $("#cats").innerHTML=real.slice(0,12).map(c=>`<button class="cat" data-c="${esc(c)}"><b>${esc(c)}</b><small>${vis.filter(p=>p.category===c).length} ${t("items")}</small></button>`).join("");
 }
 function filtered(){
-  let l=visible().filter(p=>(state.cat==="All"||p.category===state.cat)&&(!state.q||titleOf(p).toLowerCase().includes(state.q))&&(!state.stock||p.in_stock));
+  let l=visible().filter(p=>(state.cat==="All"||p.category===state.cat)&&(!state.q||titleOf(p).toLowerCase().includes(state.q))&&(!state.stock||p.in_stock)&&(!state.store||(p.supplier&&p.supplier.slug===state.store)));
   if(state.sort==="low")l.sort((a,b)=>(priceOf(a)??9e9)-(priceOf(b)??9e9));
   else if(state.sort==="high")l.sort((a,b)=>(priceOf(b)??0)-(priceOf(a)??0));
-  else l.sort((a,b)=>(Date.parse(b.first_seen||0)-Date.parse(a.first_seen||0))||b.id-a.id);
+  else l.sort((a,b)=>(Date.parse(b.first_seen||0)-Date.parse(a.first_seen||0))||((+b.id||0)-(+a.id||0)));
   return l;
 }
 const cardHTML=p=>`<article class="card" data-id="${p.id}">
@@ -434,10 +449,12 @@ function openProduct(id){
   <div class="gal"><div class="main"><img id="mainimg" src="${imgSrc(g[0])}" alt=""></div>
   ${g.length>1?`<div class="thumbs">${g.map((s,i)=>`<img class="${i?"":"on"}" src="${imgSrc(s)}" data-src="${esc(s)}">`).join("")}</div>`:""}</div>
   <div class="det">${p.category?`<span class="badge" style="align-self:flex-start">${esc(p.category)}</span>`:""}
+  ${p.supplier?`<a class="badge" href="?store=${esc(p.supplier.slug)}" style="align-self:flex-start">🏪 ${esc(p.supplier.store_name)}</a>`:""}
   <h2>${esc(titleOf(p))}</h2><div class="price">${fmt(priceOf(p))}</div>
   ${p.description?`<p class="desc">${esc(p.description)}</p>`:""}
   <button class="cta" data-add="${p.id}" ${p.in_stock?"":"disabled"}>${p.in_stock?t("add"):t("sold")}</button>
-  <button class="cta wa" data-wa="${p.id}" ${p.in_stock?"":"disabled"}>${t("order")}</button>
+  ${p.source==="supplier"?"":`<button class="cta wa" data-wa="${p.id}" ${p.in_stock?"":"disabled"}>${t("order")}</button>`}
+  <a class="cta ghost" href="product.html?id=${esc(p.id)}">🛍 ${t("page")}</a>
   <button class="cta ghost" data-share="${p.id}">🔗 ${t("share")}</button></div>
   ${rel.length?`<div class="related"><h4>${t("related")}</h4><div class="grid">${rel.map(cardHTML).join("")}</div></div>`:""}`;
   $("#pv").classList.add("show");$("#pm").scrollTop=0;
@@ -489,7 +506,27 @@ function checkout(){
   const tot=totals();
   const lines=ids.map(id=>{const pr=PRODUCTS.find(x=>x.id==id);return `• ${titleOf(pr)} ×${cart[id]} — ${fmt((priceOf(pr)||0)*cart[id])}`});
   track("InitiateCheckout",{value:tot.total,currency:"DZD"});
-  sendWA(lines,tot,{n,p:$("#cphone").value,wn:$("#cwil").selectedOptions[0].textContent,a,note});
+  const cust={n,p:$("#cphone").value,wn:$("#cwil").selectedOptions[0].textContent,a,note};
+  if(SB.ok)submitOrder(ids,tot,cust,lines);else sendWA(lines,tot,cust);
+}
+async function submitOrder(ids,tot,cust,lines){
+  const btn=$("#checkout");btn.disabled=true;
+  try{
+    const items=ids.map(id=>{const p=PRODUCTS.find(x=>x.id==id);return{source:p.source==="supplier"?"supplier":"sawa9ly",ref:String(p.id),title:titleOf(p),qty:cart[id],price:priceOf(p)}});
+    const res=await SB.rpc("place_order",{name:cust.n,phone:cust.p,wilaya:cust.wn,address:cust.a,note:cust.note,delivery_fee:tot.fee,discount:tot.disc,src:SS.get("aff_src")||"",items});
+    track("Purchase",{value:res.total,currency:"DZD"});
+    cart={};coupon=null;save();closeCart();showDone(res.order_id,res.total);
+  }catch(e){
+    if(e&&e.status&&e.status<500&&e.status!==429)$("#err").textContent=e.message;
+    else{toast(t("order_fail"));sendWA(lines,tot,cust)}
+  }finally{btn.disabled=false}
+}
+function showDone(id,total){
+  $("#doneBox").innerHTML=`<div style="font-size:3rem">✅</div><h2 class="graf" style="font-size:1.8rem;margin:8px 0">${t("done_t")}</h2>
+  <p style="margin:6px 0 14px"><b class="price">#${id}</b> · ${fmt(total)}</p><p style="color:var(--muted);line-height:1.6;margin-bottom:18px">${t("done_d")}</p>
+  <a class="cta wa" target="_blank" rel="noopener" href="${waLink((t("done_wa")+" #"+id))}" style="display:block;margin-bottom:10px">${t("chat")}</a>
+  <button class="cta ghost" style="width:100%" id="doneClose">${t("close")}</button>`;
+  $("#doneV").classList.add("show");$("#doneClose").onclick=()=>$("#doneV").classList.remove("show");
 }
 
 /* events */

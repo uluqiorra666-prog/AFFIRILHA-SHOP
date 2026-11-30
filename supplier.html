@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>AFFIRILHA — Supplier Portal</title>
+<link rel="icon" href="logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0c;--panel:#141414;--panel2:#1b1b1b;--line:#2a2a2a;--text:#f4f4f4;--muted:#9a9a9a;--orange:#ff8a00;--yellow:#ffe600;--pink:#ff1fd1;--cyan:#13e6ff;--green:#39ff14;--red:#ff5a5a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Rubik,system-ui,sans-serif;min-height:100vh;padding-bottom:60px;
+ background-image:radial-gradient(circle at 10% 0%,rgba(255,31,209,.10),transparent 35%),radial-gradient(circle at 90% 10%,rgba(19,230,255,.08),transparent 35%)}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+input,select,textarea{font:inherit;background:#0c0c0c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan)}textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
+.graf{font-family:Bungee,Impact,sans-serif;background:repeating-linear-gradient(115deg,var(--orange) 0 14px,var(--yellow) 14px 26px,var(--pink) 26px 38px,var(--cyan) 38px 52px,var(--green) 52px 60px);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{background:var(--panel2);border:1px solid var(--line);padding:9px 16px;border-radius:10px;font-size:.9rem;transition:.2s;display:inline-block}.btn:hover{border-color:var(--cyan)}
+.btn.pri{background:linear-gradient(135deg,var(--orange),var(--pink));color:#000;font-weight:700;border:0}.btn.red{color:var(--red)}.btn.sm{padding:5px 11px;font-size:.8rem}.btn[disabled]{opacity:.5;cursor:not-allowed}
+.card{max-width:460px;margin:7vh auto;padding:26px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.card h1{font-size:1.8rem;margin-bottom:6px}.card p{color:var(--muted);font-size:.9rem;line-height:1.5}
+.tabs2{display:flex;gap:6px;margin:16px 0 4px}.tabs2 button{flex:1;padding:9px;border-radius:10px;background:var(--panel2);color:var(--muted)}.tabs2 button.on{background:var(--yellow);color:#000;font-weight:700}
+header{position:sticky;top:0;z-index:20;background:rgba(12,12,12,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{max-width:1100px;margin:auto;padding:10px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.tab{padding:8px 16px;border-radius:999px;color:var(--muted);font-size:.9rem}.tab.on{background:var(--yellow);color:#000;font-weight:700}
+main{max-width:1100px;margin:auto;padding:20px 18px}
+.banner{border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:.9rem;line-height:1.5}
+.banner.pending{background:rgba(255,230,0,.1);border:1px solid var(--yellow);color:var(--yellow)}.banner.suspended{background:rgba(255,90,90,.1);border:1px solid var(--red);color:var(--red)}.banner.ok{background:rgba(57,255,20,.08);border:1px solid rgba(57,255,20,.4);color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.pc{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pc img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#222}.pc .b{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pc .t{font-size:.9rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price{font-family:Bungee,Impact,sans-serif;color:var(--yellow)}.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;font-size:.72rem;padding:2px 9px;border-radius:999px;background:#262626;color:#ccc}.pill.g{background:rgba(57,255,20,.15);color:var(--green)}.pill.r{background:rgba(255,90,90,.18);color:var(--red)}.pill.y{background:rgba(255,230,0,.15);color:var(--yellow)}.pill.c{background:rgba(19,230,255,.15);color:var(--cyan)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.ord{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;align-items:start}.ord small{color:var(--muted)}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow:auto}.veil.show{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:560px;width:100%;padding:22px;position:relative;margin:auto}
+.imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.imgs .im{position:relative}.imgs img{width:70px;height:70px;border-radius:8px;object-fit:cover}.imgs .rm{position:absolute;top:-6px;right:-6px;background:var(--red);color:#000;width:20px;height:20px;border-radius:50%;font-size:.8rem;line-height:20px;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chk{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:.9rem}.chk input{width:auto}
+.lnk{display:grid;grid-template-columns:1fr auto;gap:6px;margin:6px 0}.hint{color:var(--muted);font-size:.82rem;line-height:1.5}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#000;border:1px solid var(--yellow);color:var(--yellow);padding:10px 20px;border-radius:999px;z-index:90;display:none;max-width:90vw}.toast.err{border-color:var(--red);color:var(--red)}
+@media(max-width:700px){.ord,.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div id="auth" class="card" hidden>
+  <h1 class="graf">SELL WITH US</h1>
+  <p>Open your own store on AFFIRILHA: add your products, get a store page and a landing page for every product, and receive orders from customers all over Algeria.</p>
+  <div class="tabs2"><button class="on" data-m="in">Log in</button><button data-m="up">Create account</button></div>
+  <label>Email</label><input id="a_email" type="email" autocomplete="email">
+  <label>Password</label><input id="a_pass" type="password" autocomplete="current-password" placeholder="min. 8 characters">
+  <button class="btn pri" id="a_go" style="width:100%;padding:12px;margin-top:16px">Log in</button>
+  <p style="margin-top:14px"><a href="./" style="color:var(--cyan)">← Back to the shop</a></p>
+</div>
+
+<div id="onb" class="card" hidden>
+  <h1 class="graf">YOUR STORE</h1><p>Tell customers who you are. You can change this later.</p>
+  <label>Store name</label><input id="o_name" maxlength="60" placeholder="e.g. Lamp House">
+  <label>Store link name (letters, numbers, dashes)</label><input id="o_slug" maxlength="40" placeholder="lamp-house">
+  <label>WhatsApp number (213XXXXXXXXX)</label><input id="o_wa" inputmode="tel">
+  <label>About your store (optional)</label><textarea id="o_bio"></textarea>
+  <button class="btn pri" id="o_go" style="width:100%;padding:12px;margin-top:16px">Create my store</button>
+  <p style="margin-top:12px"><button class="hint" id="o_out" style="text-decoration:underline">Log out</button></p>
+</div>
+
+<div id="app" hidden>
+  <header><div class="top">
+    <h1 class="graf" id="h_name" style="font-size:1.2rem"></h1>
+    <button class="tab on" data-t="products">Products</button><button class="tab" data-t="orders">Orders</button><button class="tab" data-t="store">My store</button>
+    <div class="sp"></div><a class="btn sm" id="h_view" target="_blank" rel="noopener">View my store ↗</a><button class="btn sm red" id="h_out">Log out</button>
+  </div></header>
+  <main id="view"></main>
+</div>
+
+<div class="veil" id="veil"><div class="modal" id="modal"></div></div>
+
+<script src="sb.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Number(n||0).toLocaleString("fr-FR").replace(/ | /g," ")+" DZD";
+const base=new URL(".",location.href).href;
+let ME=null,PRODS=[],ITEMS=[],tab="products",mode="in",CFG={};
+function toast(m,err){const e=$("#toast");e.textContent=m;e.className="toast"+(err?" err":"");e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",err?6000:2500)}
+const show=id=>{["auth","onb","app"].forEach(x=>$("#"+x).hidden=x!==id)};
+const slugify=s=>s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g,"").trim().replace(/[\s_]+/g,"-").replace(/-+/g,"-").slice(0,40);
+
+async function start(){
+  try{CFG=await (await fetch("./shop/config.json",{cache:"no-store"})).json()}catch(e){}
+  const c=CFG.supabase||{};
+  if(!SB.init(c.url,c.anon_key)){show("auth");$("#auth").innerHTML='<h1 class="graf">SOON</h1><p>The supplier portal is not switched on yet. Please check back later.</p><p style="margin-top:14px"><a href="./" style="color:var(--cyan)">← Back to the shop</a></p>';return}
+  if(SB.session){try{await afterLogin();return}catch(e){SB.signOut()}}
+  show("auth");
+}
+$$(".tabs2 button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$(".tabs2 button").forEach(x=>x.classList.toggle("on",x===b));$("#a_go").textContent=mode==="in"?"Log in":"Create account"});
+$("#a_go").onclick=async()=>{
+  const em=$("#a_email").value.trim(),pw=$("#a_pass").value;if(!em||pw.length<8)return toast("Enter your email and a password of at least 8 characters",true);
+  const b=$("#a_go");b.disabled=true;
+  try{
+    if(mode==="up"){const r=await SB.signUp(em,pw);if(r.confirm){toast("Account created. Check your email to confirm, then log in.");mode="in";$$(".tabs2 button")[0].click();return}}
+    else await SB.signIn(em,pw);
+    await afterLogin();
+  }catch(e){toast(e.message,true)}finally{b.disabled=false}
+};
+async function afterLogin(){
+  const rows=await SB.select("suppliers","select=*&id=eq."+SB.user().id);
+  if(!rows.length){show("onb");return}
+  ME=rows[0];await loadData();show("app");$("#h_name").textContent=ME.store_name;$("#h_view").href=base+"?store="+ME.slug;render();
+}
+$("#o_name").oninput=e=>{if(!$("#o_slug").dataset.touched)$("#o_slug").value=slugify(e.target.value)};
+$("#o_slug").oninput=e=>{e.target.dataset.touched=1;e.target.value=slugify(e.target.value)};
+$("#o_go").onclick=async()=>{
+  const name=$("#o_name").value.trim(),slug=$("#o_slug").value.trim(),wa=$("#o_wa").value.replace(/\D/g,"");
+  if(name.length<2)return toast("Enter a store name",true);if(!/^[a-z0-9-]{3,40}$/.test(slug))return toast("Store link: 3-40 letters, numbers or dashes",true);
+  if(wa.length<9)return toast("Enter your WhatsApp number",true);
+  try{await SB.insert("suppliers",{id:SB.user().id,store_name:name,slug,whatsapp:wa,bio:$("#o_bio").value.trim()});await afterLogin();toast("Store created ✓")}
+  catch(e){toast(/duplicate|unique/i.test(e.message)?"That store link is taken, choose another":e.message,true)}
+};
+const logout=()=>{SB.signOut();location.reload()};$("#o_out").onclick=logout;$("#h_out").onclick=logout;
+$$(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;$$(".tab").forEach(x=>x.classList.toggle("on",x===b));render()});
+
+async function loadData(){
+  [PRODS,ITEMS]=await Promise.all([
+    SB.select("sp_products","select=*&supplier_id=eq."+ME.id+"&order=created_at.desc"),
+    SB.select("order_items","select=*,orders(customer_name,phone,wilaya,address,note,created_at)&supplier_id=eq."+ME.id+"&order=id.desc&limit=200")]);
+}
+function render(){
+  const st={pending:["pending","⏳ Your store is waiting for approval. You can add products now, they go live on the shop as soon as you are approved."],suspended:["suspended","⛔ Your store is suspended. Contact the shop owner."],approved:["ok","✅ Your store is live."]}[ME.status];
+  $("#view").innerHTML=`<div class="banner ${st[0]}">${st[1]}</div><div id="inner"></div>`;
+  ({products:vProducts,orders:vOrders,store:vStore})[tab]();
+}
+/* ---------- products ---------- */
+function vProducts(){
+  $("#inner").innerHTML=`<div class="row" style="margin-bottom:14px"><button class="btn pri" id="add">+ Add product</button><span class="hint">${PRODS.length} products</span></div>
+  <div class="grid">${PRODS.map(p=>`<div class="pc"><img src="${esc((p.images||[])[0]||"")}" alt=""><div class="b"><div class="t">${esc(p.title)}</div>
+   <div class="row"><b class="price">${fmt(p.price)}</b><span class="pill ${p.in_stock?"g":"r"}">${p.in_stock?"In stock":"Sold out"}</span></div>
+   <div class="row" style="margin-top:auto"><button class="btn sm" data-edit="${p.id}">Edit</button><button class="btn sm" data-links="${p.id}">🔗 Links</button><button class="btn sm red" data-del="${p.id}">Delete</button></div></div></div>`).join("")||'<p class="hint">No products yet. Add your first one!</p>'}</div>`;
+  $("#add").onclick=()=>editor(null);
+}
+let imgState=[];
+function editor(id){
+  const p=id?PRODS.find(x=>x.id===id):{title:"",description:"",category:"",price:"",in_stock:true,images:[]};imgState=[...(p.images||[]).map(u=>({url:u}))];
+  $("#modal").innerHTML=`<h3 class="graf" style="font-size:1.3rem">${id?"EDIT PRODUCT":"NEW PRODUCT"}</h3>
+  <label>Title</label><input id="p_title" value="${esc(p.title)}" maxlength="200">
+  <div class="two"><div><label>Price (DZD)</label><input id="p_price" type="number" min="1" value="${p.price}"></div><div><label>Category</label><input id="p_cat" value="${esc(p.category||"")}" placeholder="e.g. Gadgets"></div></div>
+  <label>Description</label><textarea id="p_desc">${esc(p.description||"")}</textarea>
+  <label>Photos (up to 4, first one is the main photo)</label><input id="p_files" type="file" accept="image/*" multiple><div class="imgs" id="p_imgs"></div>
+  <div class="chk"><input type="checkbox" id="p_stock" ${p.in_stock?"checked":""}><span>In stock</span></div>
+  <div class="row"><button class="btn pri" id="p_save" style="flex:1">Save product</button><button class="btn" id="p_cancel">Cancel</button></div>`;
+  $("#veil").classList.add("show");drawImgs();
+  $("#p_files").onchange=e=>{[...e.target.files].slice(0,4-imgState.length).forEach(f=>imgState.push({file:f,url:URL.createObjectURL(f)}));e.target.value="";drawImgs()};
+  $("#p_cancel").onclick=closeModal;
+  $("#p_save").onclick=()=>saveProduct(id);
+}
+function drawImgs(){$("#p_imgs").innerHTML=imgState.map((x,i)=>`<div class="im"><img src="${esc(x.url)}"><span class="rm" data-rm="${i}">×</span></div>`).join("")}
+$("#modal").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r){imgState.splice(+r.dataset.rm,1);drawImgs()}
+  const c=e.target.closest("[data-copy]");if(c)navigator.clipboard.writeText(c.dataset.copy).then(()=>toast("Copied"))});
+function closeModal(){$("#veil").classList.remove("show")}
+$("#veil").addEventListener("click",e=>{if(e.target===$("#veil"))closeModal()});
+async function compress(file){
+  const bmp=await createImageBitmap(file),k=Math.min(1,900/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");
+  c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,"image/jpeg",.82));
+}
+async function saveProduct(id){
+  const title=$("#p_title").value.trim(),price=Math.round(+$("#p_price").value);
+  if(title.length<2)return toast("Enter a title",true);if(!(price>0))return toast("Enter a price",true);if(!imgState.length)return toast("Add at least one photo",true);
+  const b=$("#p_save");b.disabled=true;b.textContent="Uploading…";
+  try{
+    const urls=[];let n=0;
+    for(const x of imgState){
+      if(x.file){const blob=await compress(x.file);urls.push(await SB.uploadImage("product-images",`${ME.id}/${Date.now()}-${n++}.jpg`,blob))}
+      else urls.push(x.url);
+    }
+    const row={title,price,category:$("#p_cat").value.trim(),description:$("#p_desc").value.trim(),in_stock:$("#p_stock").checked,images:urls};
+    if(id)await SB.update("sp_products","id=eq."+id,row);else await SB.insert("sp_products",{...row,supplier_id:ME.id});
+    await loadData();closeModal();render();toast("Saved ✓");
+  }catch(e){toast(e.message,true)}finally{b.disabled=false;b.textContent="Save product"}
+}
+function links(id){
+  const p=PRODS.find(x=>x.id===id),L=src=>`${base}product.html?id=${id}&src=${src}`,S=src=>`${base}shop/p/${id}.html?src=${src}`;
+  const cap=`🔥 ${p.title}\n💰 ${fmt(p.price)}\n🚚 Livraison 58 wilayas — الدفع عند الاستلام\n👉 ${L("social")}`;
+  $("#modal").innerHTML=`<h3 class="graf" style="font-size:1.3rem">PRODUCT LINKS</h3><p class="hint" style="margin:6px 0 10px">${esc(p.title)}</p>
+  <label>Landing page (works right now): use it in ads and posts</label>
+  ${["facebook","instagram","tiktok","whatsapp","telegram"].map(k=>`<div class="lnk"><input readonly value="${L(k)}"><button class="btn sm" data-copy="${L(k)}">${k}</button></div>`).join("")}
+  <label>Link with photo preview (ready after the next shop update, up to 3 hours)</label>
+  ${["facebook","instagram"].map(k=>`<div class="lnk"><input readonly value="${S(k)}"><button class="btn sm" data-copy="${S(k)}">${k}</button></div>`).join("")}
+  <label>Ready caption</label><textarea readonly style="min-height:110px">${esc(cap)}</textarea><button class="btn sm" data-copy="${esc(cap)}">Copy caption</button>
+  <p class="hint" style="margin-top:10px">The <code>src=</code> part tells you where each order came from.</p>
+  <button class="btn" id="l_close" style="margin-top:12px">Close</button>`;
+  $("#veil").classList.add("show");$("#l_close").onclick=closeModal;
+}
+$("#view").addEventListener("click",async e=>{
+  const ed=e.target.closest("[data-edit]");if(ed)return editor(ed.dataset.edit);
+  const lk=e.target.closest("[data-links]");if(lk)return links(lk.dataset.links);
+  const dl=e.target.closest("[data-del]");if(dl){if(!confirm("Delete this product?"))return;
+    try{await SB.remove("sp_products","id=eq."+dl.dataset.del);await loadData();render();toast("Deleted")}catch(err){toast(err.message,true)}return}
+  const os=e.target.closest("[data-status]");if(os){
+    try{await SB.rpc("supplier_set_item_status",{item_id:+os.dataset.item,new_status:os.dataset.status});await loadData();render();toast("Updated ✓")}catch(err){toast(err.message,true)}}
+});
+/* ---------- orders ---------- */
+const ST={pending:["New","y"],confirmed:["Confirmed","c"],shipped:["Shipped","c"],delivered:["Delivered","g"],cancelled:["Cancelled","r"]};
+function vOrders(){
+  $("#inner").innerHTML=ITEMS.length?ITEMS.map(i=>{const o=i.orders||{},s=ST[i.fulfil_status]||[i.fulfil_status,""],ph=String(o.phone||"").replace(/\D/g,"").replace(/^0/,"213");
+    return `<div class="box"><div class="ord">
+    <div><b>${esc(i.title)}</b> × ${i.qty}<br><small>${fmt(i.unit_price*i.qty)} · order #${i.order_id} · ${new Date(o.created_at).toLocaleString()}</small><br><span class="pill ${s[1]}">${s[0]}</span></div>
+    <div><b>${esc(o.customer_name)}</b><br><small>📞 ${esc(o.phone)}<br>📍 ${esc(o.wilaya)}<br>🏠 ${esc(o.address)}${o.note?"<br>📝 "+esc(o.note):""}</small></div>
+    <div class="row"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${ph}">💬 WhatsApp</a>
+    ${["confirmed","shipped","delivered","cancelled"].filter(x=>x!==i.fulfil_status).map(x=>`<button class="btn sm ${x==="cancelled"?"red":""}" data-item="${i.id}" data-status="${x}">${ST[x][0]}</button>`).join("")}</div></div></div>`}).join(""):'<p class="hint">No orders yet. Share your product links to get your first one!</p>';
+}
+/* ---------- store ---------- */
+function vStore(){
+  $("#inner").innerHTML=`<div class="box" style="max-width:560px"><label>Store name</label><input id="s_name" value="${esc(ME.store_name)}" maxlength="60">
+  <label>WhatsApp number</label><input id="s_wa" value="${esc(ME.whatsapp||"")}"><label>About</label><textarea id="s_bio">${esc(ME.bio||"")}</textarea>
+  <label>Your store link</label><div class="lnk"><input readonly value="${base}?store=${ME.slug}"><button class="btn sm" data-copy="${base}?store=${ME.slug}">Copy</button></div>
+  <button class="btn pri" id="s_save" style="margin-top:14px">Save</button></div>`;
+  $("#s_save").onclick=async()=>{try{[ME]=await SB.update("suppliers","id=eq."+ME.id,{store_name:$("#s_name").value.trim(),whatsapp:$("#s_wa").value.replace(/\D/g,""),bio:$("#s_bio").value.trim()});$("#h_name").textContent=ME.store_name;toast("Saved ✓")}catch(e){toast(e.message,true)}};
+}
+document.addEventListener("click",e=>{const c=e.target.closest("#inner [data-copy]");if(c)navigator.clipboard.writeText(c.dataset.copy).then(()=>toast("Copied"))});
+start();
+</script>
+</body>
+</html>
