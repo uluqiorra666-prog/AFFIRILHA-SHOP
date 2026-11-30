@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """
 Places AFFIRILHA customer orders (Sawa9ly products only) on Sawa9ly.
@@ -343,4 +342,57 @@ def main():
         logged_in = False
         handled = 0
         for oid, items in groups.items():
-            if
+            if handled >= MAX_ORDERS_PER_RUN or handled >= room:
+                print("limit reached, rest stays pending")
+                break
+            order = items[0]["orders"]
+            ids = [i["id"] for i in items]
+            # claim (prevents double processing)
+            claimed = sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})&fulfil_status=eq.pending",
+                         {"fulfil_status": "placing", "updated_at": now()}, prefer="return=representation")
+            if len(claimed) != len(items):
+                continue
+            # validate every item
+            problem = None
+            for it in items:
+                p = catalog.get(int(it["product_ref"])) if it["product_ref"].isdigit() else None
+                if not p or p.get("removed"):
+                    problem = "product no longer on Sawa9ly"
+                elif not p.get("in_stock"):
+                    problem = "out of stock on Sawa9ly"
+                elif p.get("base_price_dzd") and it["unit_price"] < p["base_price_dzd"]:
+                    problem = "price below Sawa9ly cost"
+                else:
+                    sb("PATCH", f"order_items?id=eq.{it['id']}", {"base_cost": p.get("base_price_dzd")})
+                if problem:
+                    break
+            if problem:
+                sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": "failed", "error": problem, "updated_at": now()})
+                print(f"order #{oid}: rejected ({problem})")
+                continue
+            try:
+                if not logged_in:
+                    login(page, log)
+                    logged_in = True
+                cust = {"name": order["customer_name"], "phone": order["phone"], "wilaya": order["wilaya"], "address": order["address"], "note": order.get("note") or ""}
+                ref = place_one(page, items, cust, log)
+                sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": "placed", "external_ref": ref, "error": None, "updated_at": now()})
+                print(f"order #{oid}: placed on Sawa9ly (ref {ref})")
+            except PlaceError as e:
+                if e.submitted:
+                    sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": "failed", "error": str(e)[:300], "updated_at": now()})
+                else:
+                    att = max(i.get("attempts") or 0 for i in items) + 1
+                    st = "failed" if att >= MAX_ATTEMPTS else "pending"
+                    sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": st, "attempts": att, "error": str(e)[:300], "updated_at": now()})
+                print(f"order #{oid}: {'FAILED' if e.submitted else 'retry later'} - {e}")
+            except Exception as e:
+                sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": "failed", "error": ("unexpected: " + type(e).__name__)[:300], "updated_at": now()})
+                print(f"order #{oid}: unexpected error {type(e).__name__}")
+            handled += 1
+            time.sleep(3)
+        br.close()
+
+
+if __name__ == "__main__":
+    main()
