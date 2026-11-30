@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python3
 """
 Places AFFIRILHA customer orders (Sawa9ly products only) on Sawa9ly.
@@ -11,11 +12,11 @@ LIVE (LIVE=1): reads pending Sawa9ly items from Supabase, validates them, places
   each order through a real browser, and records the result.
 
 Safety rules (always on in LIVE):
-  * kill switch  - settings.auto_place must be true (dashboard toggle)
-  * daily cap    - settings.daily_cap orders per day
-  * price check  - unit_price must be >= Sawa9ly cost (blocks tampered / underpriced orders)
-  * stock check  - product must be in stock and not removed in the catalog
-  * never retries an order once the final button was pressed (no double orders);
+- kill switch  - settings.auto_place must be true (dashboard toggle)
+- daily cap    - settings.daily_cap orders per day
+- price check  - unit_price must be >= Sawa9ly cost (blocks tampered / underpriced orders)
+- stock check  - product must be in stock and not removed in the catalog
+- never retries an order once the final button was pressed (no double orders);
     it is marked "failed" for a human to check in the dashboard.
 No customer data is ever printed to the logs or saved to artifacts.
 """
@@ -51,6 +52,7 @@ RX = {
     "note": r"(note|comment|remarque|message|ملاحظ)",
 }
 ADD_RX = re.compile(r"(add to cart|ajouter|panier|أضف|اضف|اضافة|إضافة|cart)", re.I)
+NEXT_STEP_RX = re.compile(r"(استمرار|continuer|next|suivant)", re.I)
 SUBMIT_RX = re.compile(r"(confirm|place order|order now|commander|valider|passer|finaliser|checkout|تأكيد|إتمام|اتمام|اطلب|طلب|إرسال|ارسال)", re.I)
 OK_RX = re.compile(r"(thank|merci|شكرا|success|réussi|succ[eè]s|تم (ال)?(تسجيل|إرسال|ارسال|إنشاء|انشاء|طلب)|order (placed|received|confirmed)|commande (confirm|re[cç]u|pass))", re.I)
 
@@ -129,6 +131,7 @@ def fill_form(page, cust, log):
     code = re.match(r"\s*(\d+)", cust["wilaya"]).group(1) if re.match(r"\s*(\d+)", cust["wilaya"]) else "0"
     wname = re.sub(r"^\s*\d+\s*[-–:.]?\s*", "", cust["wilaya"])
     for role in ("wilaya", "name", "phone", "address", "commune", "note"):
+        fields = visible_fields(page) if role == "commune" else fields
         for i, (el, info, tag, ty) in enumerate(fields):
             if i in used or not re.search(RX[role], info, re.I):
                 continue
@@ -141,8 +144,14 @@ def fill_form(page, cust, log):
             try:
                 if role == "wilaya":
                     pick_option(el, code, wname)
+                    page.wait_for_timeout(1200)
                 elif role == "commune" and tag == "select":
-                    continue
+                    opts = el.evaluate("e=>[...e.options].filter(o=>o.value).map(o=>o.value)")
+                    if opts:
+                        el.select_option(opts[0])
+                        filled.add(role)
+                    used.add(i)
+                    break
                 elif role == "commune":
                     el.fill(cust["address"][:60])
                 else:
@@ -208,30 +217,43 @@ def add_to_cart(page, prod_id, qty, log):
 
 
 def go_checkout(page, log):
-    for sel in ('a[href*="checkout"]', 'a[href*="/cart"]', 'a[href*="panier"]'):
-        loc = page.locator(sel).first
-        if loc.count():
-            try:
-                loc.click(timeout=4000)
-                page.wait_for_load_state("networkidle", timeout=15000)
-                break
-            except Exception:
-                continue
-    else:
-        for path in ("/checkout", "/cart"):
-            page.goto(BASE + path, wait_until="networkidle")
-            if page.url.rstrip("/").endswith(path):
-                break
+    if not re.search(r"/(panier|cart|checkout)(/|$)", page.url):
+        for sel in ('a[href*="/panier"]', 'a[href*="/cart"]', 'a[href*="/checkout"]'):
+            loc = page.locator(sel).first
+            if loc.count() and loc.is_visible():
+                try:
+                    loc.click(timeout=4000)
+                    page.wait_for_load_state("networkidle", timeout=15000)
+                    break
+                except Exception:
+                    continue
+        else:
+            for path in ("/panier", "/checkout", "/cart"):
+                page.goto(BASE + path, wait_until="networkidle")
+                if page.url.rstrip("/").endswith(path):
+                    break
     shot(page, "04_cart_or_checkout", log)
-    # a cart page may need one more click to reach the form
+
     if not [f for f in visible_fields(page) if re.search(RX["phone"], f[1], re.I)]:
-        nxt = page.get_by_role("link", name=SUBMIT_RX).first
-        if not nxt.count():
-            nxt = page.get_by_role("button", name=SUBMIT_RX).first
-        if nxt.count():
-            nxt.click()
-            page.wait_for_load_state("networkidle", timeout=15000)
+        step_btn = page.locator('button[wire\\:click*="next_step"]').first
+        if not step_btn.count():
+            step_btn = page.get_by_role("button", name=NEXT_STEP_RX).first
+        if step_btn.count() and step_btn.is_visible():
+            step_btn.click()
+            page.wait_for_timeout(1500)
+            try:
+                page.locator('input[wire\\:model*="phone"], input[wire\\:model*="name"], input[wire\\:model*="adresse"]').first.wait_for(state="visible", timeout=10000)
+            except Exception:
+                pass
             shot(page, "05_checkout_form", log)
+        else:
+            nxt = page.get_by_role("button", name=SUBMIT_RX).first
+            if not nxt.count():
+                nxt = page.locator('main a[href*="checkout"], main a[href*="panier"], main a[href*="cart"]').first
+            if nxt.count() and nxt.is_visible():
+                nxt.click()
+                page.wait_for_load_state("networkidle", timeout=15000)
+                shot(page, "05_checkout_form", log)
 
 
 def place_one(page, items, cust, log):
@@ -321,57 +343,4 @@ def main():
         logged_in = False
         handled = 0
         for oid, items in groups.items():
-            if handled >= MAX_ORDERS_PER_RUN or handled >= room:
-                print("limit reached, rest stays pending")
-                break
-            order = items[0]["orders"]
-            ids = [i["id"] for i in items]
-            # claim (prevents double processing)
-            claimed = sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})&fulfil_status=eq.pending",
-                         {"fulfil_status": "placing", "updated_at": now()}, prefer="return=representation")
-            if len(claimed) != len(items):
-                continue
-            # validate every item
-            problem = None
-            for it in items:
-                p = catalog.get(int(it["product_ref"])) if it["product_ref"].isdigit() else None
-                if not p or p.get("removed"):
-                    problem = "product no longer on Sawa9ly"
-                elif not p.get("in_stock"):
-                    problem = "out of stock on Sawa9ly"
-                elif p.get("base_price_dzd") and it["unit_price"] < p["base_price_dzd"]:
-                    problem = "price below Sawa9ly cost"
-                else:
-                    sb("PATCH", f"order_items?id=eq.{it['id']}", {"base_cost": p.get("base_price_dzd")})
-                if problem:
-                    break
-            if problem:
-                sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": "failed", "error": problem, "updated_at": now()})
-                print(f"order #{oid}: rejected ({problem})")
-                continue
-            try:
-                if not logged_in:
-                    login(page, log)
-                    logged_in = True
-                cust = {"name": order["customer_name"], "phone": order["phone"], "wilaya": order["wilaya"], "address": order["address"], "note": order.get("note") or ""}
-                ref = place_one(page, items, cust, log)
-                sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": "placed", "external_ref": ref, "error": None, "updated_at": now()})
-                print(f"order #{oid}: placed on Sawa9ly (ref {ref})")
-            except PlaceError as e:
-                if e.submitted:
-                    sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": "failed", "error": str(e)[:300], "updated_at": now()})
-                else:
-                    att = max(i.get("attempts") or 0 for i in items) + 1
-                    st = "failed" if att >= MAX_ATTEMPTS else "pending"
-                    sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": st, "attempts": att, "error": str(e)[:300], "updated_at": now()})
-                print(f"order #{oid}: {'FAILED' if e.submitted else 'retry later'} - {e}")
-            except Exception as e:
-                sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": "failed", "error": ("unexpected: " + type(e).__name__)[:300], "updated_at": now()})
-                print(f"order #{oid}: unexpected error {type(e).__name__}")
-            handled += 1
-            time.sleep(3)
-        br.close()
-
-
-if __name__ == "__main__":
-    main()
+            if
