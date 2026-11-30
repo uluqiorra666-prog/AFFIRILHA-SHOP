@@ -1,0 +1,54 @@
+name: Place Sawa9ly Orders
+
+# Scheduled runs only place REAL orders when the repository variable SAWA9LY_LIVE is "1"
+# (Settings -> Secrets and variables -> Actions -> Variables).
+# Manual run with live=false is a safe DRY RUN: nothing is ordered, screenshots are saved.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      live:
+        description: "Place REAL orders? (true / false)"
+        default: "false"
+
+concurrency:
+  group: place-orders
+  cancel-in-progress: false
+
+jobs:
+  place:
+    if: github.event_name == 'workflow_dispatch' || vars.SAWA9LY_LIVE == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          pip install requests playwright
+          playwright install --with-deps chromium
+
+      - name: Run order bot
+        env:
+          LIVE: ${{ (github.event_name == 'schedule' || inputs.live == 'true') && '1' || '0' }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SAWA9LY_EMAIL: ${{ secrets.SAWA9LY_EMAIL }}
+          SAWA9LY_PASSWORD: ${{ secrets.SAWA9LY_PASSWORD }}
+        run: python bot/place_orders.py
+
+      # Only produced in dry-run (fake customer data, no real orders, no personal data).
+      - name: Save dry-run screenshots
+        if: always() && inputs.live != 'true' && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dry-run-debug
+          path: debug/
+          if-no-files-found: ignore
+          retention-days: 3
