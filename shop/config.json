@@ -12,8 +12,23 @@
   "free_shipping_over": 8000,
   "delivery_fees": {},
   "coupons": [
-    { "code": "WELCOME10", "percent": 10 }
+    {
+      "code": "WELCOME10",
+      "percent": 10
+    }
   ],
-  "socials": { "instagram": "", "facebook": "", "tiktok": "", "telegram": "" },
-  "pixel": { "meta": "", "ga": "" }
+  "socials": {
+    "instagram": "",
+    "facebook": "",
+    "tiktok": "",
+    "telegram": ""
+  },
+  "pixel": {
+    "meta": "",
+    "ga": ""
+  },
+  "supabase": {
+    "url": "",
+    "anon_key": ""
+  }
 }
