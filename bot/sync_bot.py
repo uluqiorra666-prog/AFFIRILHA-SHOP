@@ -25,6 +25,11 @@ from urllib.parse import urlparse, urljoin
 import requests
 from bs4 import BeautifulSoup
 
+try:
+    from PIL import Image
+except Exception:  # Pillow missing -> images are kept as downloaded
+    Image = None
+
 BASE_URL = "https://sawa9ly.app"
 ROOT = Path(__file__).resolve().parent.parent
 SHOP = ROOT / "shop"
@@ -119,6 +124,33 @@ def price_of(p, cfg, ov):
     return int(int(v / r + 0.5) * r)
 
 
+MAX_IMG_SIDE = 900
+SHRINK_OVER_BYTES = 200_000
+
+
+def shrink_file(path):
+    """Resize a photo in place (same file name/format) so the site stays far below GitHub Pages' 1 GB limit."""
+    if Image is None:
+        return
+    try:
+        big = path.stat().st_size > SHRINK_OVER_BYTES
+        with Image.open(path) as im:
+            if not big and max(im.size) <= MAX_IMG_SIDE:
+                return
+            im.load()
+            fmt = (im.format or "JPEG").upper()
+            im = im.copy()
+        im.thumbnail((MAX_IMG_SIDE, MAX_IMG_SIDE))
+        if fmt in ("JPEG", "JPG"):
+            im.convert("RGB").save(path, "JPEG", quality=82, optimize=True)
+        elif fmt == "WEBP":
+            im.save(path, "WEBP", quality=80)
+        else:
+            im.save(path, "PNG", optimize=True)
+    except Exception as e:
+        print("  shrink failed", path.name, e)
+
+
 def get(session, url, **kw):
     last = None
     for attempt in range(3):
@@ -194,6 +226,7 @@ def download_image(session, img_url, name):
         resp = session.get(img_url, timeout=25)
         resp.raise_for_status()
         target.write_bytes(resp.content)
+        shrink_file(target)
         return f"images/{filename}"
     except Exception as e:
         print(f"  image failed {img_url}: {e}")
@@ -352,37 +385,62 @@ def merge(old, scraped, ts):
 
 
 # ---------------------------------------------------------------- share pages / seo
+def fetch_supplier_products(cfg):
+    """Public (anon) read of approved suppliers' products, used for share pages."""
+    sbc = cfg.get("supabase") or {}
+    if not (sbc.get("url") and sbc.get("anon_key")):
+        return []
+    try:
+        r = requests.get(
+            sbc["url"].rstrip("/") + "/rest/v1/sp_products?select=id,title,description,price,images,in_stock,created_at,suppliers(store_name)&order=created_at.desc&limit=1000",
+            headers={"apikey": sbc["anon_key"], "Authorization": "Bearer " + sbc["anon_key"]},
+            timeout=30,
+        )
+        r.raise_for_status()
+        return r.json()
+    except Exception as e:
+        print("Supplier products fetch failed:", e)
+        return []
+
+
 def write_pages(products, cfg, ov):
+    """Static share pages: social networks read the photo + price from them, people get sent to the landing page."""
     site = site_url(cfg)
     PAGES.mkdir(parents=True, exist_ok=True)
     store = html.escape(cfg.get("store_name", "Store"))
-    keep = set()
+    entries = []  # (page id, title, price, description, absolute image)
     for p in products:
         if p.get("removed") or (ov.get(str(p["id"])) or {}).get("hidden"):
             continue
-        pid = p["id"]
-        keep.add(f"{pid}.html")
-        title = html.escape(((ov.get(str(pid)) or {}).get("title") or p.get("title") or "Product").strip())
-        price = price_of(p, cfg, ov)
-        price_txt = f"{price:,} DZD".replace(",", " ") if price else ""
-        desc = (p.get("description") or "").strip().replace("\n", " ")[:140]
-        blurb = html.escape(f"{price_txt} · {store} · Delivery all over Algeria, cash on delivery. {desc}".strip(" ·"))
+        title = ((ov.get(str(p["id"])) or {}).get("title") or p.get("title") or "Product").strip()
         img = f"{site}/shop/{p['image']}" if p.get("image") and site else ""
+        entries.append((str(p["id"]), title, price_of(p, cfg, ov), (p.get("description") or ""), img))
+    for sp in fetch_supplier_products(cfg):
+        imgs = sp.get("images") or []
+        entries.append((sp["id"], sp.get("title", "Product"), sp.get("price"), sp.get("description") or "", imgs[0] if imgs else ""))
+
+    keep = set()
+    for pid, title, price, desc, img in entries:
+        keep.add(f"{pid}.html")
+        t = html.escape(title)
+        price_txt = f"{price:,} DZD".replace(",", " ") if price else ""
+        d = desc.strip().replace("\n", " ")[:140]
+        blurb = html.escape(f"{price_txt} · {store} · Delivery all over Algeria, cash on delivery. {d}".strip(" ·"))
         url = f"{site}/shop/p/{pid}.html" if site else ""
         page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} — {store}</title>
+<title>{t} — {store}</title>
 <meta name="description" content="{blurb}">
 <meta property="og:type" content="product">
-<meta property="og:title" content="{title}">
+<meta property="og:title" content="{t}">
 <meta property="og:description" content="{blurb}">
-<meta property="og:image" content="{img}">
+<meta property="og:image" content="{html.escape(img)}">
 <meta property="og:url" content="{url}">
 <meta name="twitter:card" content="summary_large_image">
 <style>body{{background:#0c0c0c;color:#fff;font-family:system-ui;display:grid;place-items:center;min-height:100vh}}a{{color:#ffe600}}</style>
-<script>var q=location.search.replace(/^\\?/,'');location.replace('../../?p={pid}'+(q?'&'+q:''));</script>
-</head><body><p>Opening <a href="../../?p={pid}">{title}</a>…</p></body></html>
+<script>var q=location.search.replace(/^\\?/,'');location.replace('../../product.html?id={pid}'+(q?'&'+q:''));</script>
+</head><body><p>Opening <a href="../../product.html?id={pid}">{t}</a>…</p></body></html>
 """
         (PAGES / f"{pid}.html").write_text(page, encoding="utf-8")
     for f in PAGES.glob("*.html"):
@@ -391,14 +449,14 @@ def write_pages(products, cfg, ov):
 
     if site:
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        urls = [f"{site}/"] + [f"{site}/shop/p/{n}" for n in sorted(keep)]
+        urls = [f"{site}/"] + [f"{site}/product.html?id={n[:-5]}" for n in sorted(keep)]
         body = "\n".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
         (ROOT / "sitemap.xml").write_text(
             f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}\n</urlset>\n',
             encoding="utf-8",
         )
         (ROOT / "robots.txt").write_text(
-            f"User-agent: *\nAllow: /\nDisallow: /admin.html\nSitemap: {site}/sitemap.xml\n", encoding="utf-8"
+            f"User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /supplier.html\nSitemap: {site}/sitemap.xml\n", encoding="utf-8"
         )
 
 
@@ -449,6 +507,8 @@ def main():
     for f in IMAGES.iterdir():
         if f.is_file() and f.name not in used:
             f.unlink()
+        elif f.is_file():
+            shrink_file(f)  # also fixes photos downloaded by older versions
 
     changes = events + load_json(F_CHANGES, [])
     save_json(F_CHANGES, changes[:MAX_EVENTS])
