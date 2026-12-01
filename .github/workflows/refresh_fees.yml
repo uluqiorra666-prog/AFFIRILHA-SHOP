@@ -1,0 +1,46 @@
+name: Refresh Sawa9ly Delivery Fees
+
+# Reads Sawa9ly's current home-delivery fee for every wilaya and saves it to shop/fees.json.
+# Places NO order. Uses a temporary cart item and empties the cart afterwards.
+
+on:
+  schedule:
+    - cron: "30 3 * * *"        # every day
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: place-orders           # never at the same time as the order bot
+  cancel-in-progress: false
+
+jobs:
+  fees:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install requests playwright
+          playwright install --with-deps chromium
+      - name: Read fees
+        env:
+          FEES: "1"
+          SAWA9LY_EMAIL: ${{ secrets.SAWA9LY_EMAIL }}
+          SAWA9LY_PASSWORD: ${{ secrets.SAWA9LY_PASSWORD }}
+        run: python bot/place_orders.py
+      - name: Commit fees
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add shop/fees.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Update delivery fees"
+            git pull --rebase origin main
+            git push
+          fi
