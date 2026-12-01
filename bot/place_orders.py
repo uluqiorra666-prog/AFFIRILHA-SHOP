@@ -316,6 +316,43 @@ def place_one(page, items, cust, log):
 
 
 # ------------------------------------------------------------ dry run
+def read_fee(page):
+    lines = [l.strip() for l in page.inner_text("body").splitlines() if l.strip()]
+    for i, l in enumerate(lines):
+        if "سعر التوصيل" in l:
+            for nxt in [l] + lines[i + 1:i + 3]:
+                m = re.search(r"([\d][\d,\s.]*)\s*دج", nxt)
+                if m:
+                    return int(re.sub(r"\D", "", m.group(1)))
+    return None
+
+
+def scan_fees(page, log):
+    """Dry-run only: read Sawa9ly's home-delivery fee for every wilaya (first commune)."""
+    w = page.locator("#wilaya_id").first
+    opts = w.evaluate("e=>[...e.options].filter(o=>o.value).map(o=>[o.value,o.text.trim()])")
+    fees = {}
+    for val, text in opts:
+        code = re.match(r"\s*(\d+)", text)
+        if not code:
+            continue
+        try:
+            w.select_option(val)
+            page.wait_for_timeout(1500)
+            c = page.locator("#commune_id").first
+            for _ in range(8):
+                co = c.evaluate("e=>[...e.options].filter(o=>o.value).map(o=>o.value)")
+                if co:
+                    c.select_option(co[0])
+                    break
+                page.wait_for_timeout(500)
+            page.wait_for_timeout(1200)
+            fees[str(int(code.group(1)))] = read_fee(page)
+        except Exception:
+            fees[str(int(code.group(1)))] = None
+    log["delivery_fees_home"] = fees
+
+
 def dry_run():
     catalog = json.loads((ROOT / "shop" / "products.json").read_text(encoding="utf-8"))
     cand = [p for p in catalog if p.get("in_stock") and not p.get("removed")]
@@ -335,6 +372,10 @@ def dry_run():
             login(page, log)
             place_one(page, [{"product_ref": prod["id"], "qty": 2, "unit_price": price}], cust, log)
             log["result"] = "reached the final step without pressing confirm"
+            try:
+                scan_fees(page, log)
+            except Exception as e:
+                log["fees_error"] = str(e)[:200]
         except Exception as e:
             log["result"] = f"stopped: {e}"
             shot(page, "99_stopped", log)
