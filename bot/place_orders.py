@@ -134,45 +134,40 @@ def pick_option(el, wanted_code, wanted_name):
 
 
 def fill_form(page, cust, log):
-    """Match visible fields by name/placeholder/label. Returns the set of roles filled."""
-    filled, used = set(), set()
-    fields = visible_fields(page)
-    log["fields"] = [{"tag": t, "type": ty, "hint": info.strip()[:120]} for _, info, t, ty in fields]
+    """Sawa9ly checkout (Filament form): #full_name #phone #adresse #wilaya_id #commune_id textarea(note)."""
+    filled = set()
     code = re.match(r"\s*(\d+)", cust["wilaya"]).group(1) if re.match(r"\s*(\d+)", cust["wilaya"]) else "0"
     wname = re.sub(r"^\s*\d+\s*[-–:.]?\s*", "", cust["wilaya"])
-    for role in ("wilaya", "name", "phone", "address", "commune", "note"):
-        fields = visible_fields(page) if role == "commune" else fields
-        for i, (el, info, tag, ty) in enumerate(fields):
-            if i in used or not re.search(RX[role], info, re.I):
-                continue
-            if role == "wilaya" and tag != "select":
-                continue
-            if role == "name" and (ty in ("tel", "email", "password") or re.search(RX["address"] + "|" + RX["phone"], info, re.I)):
-                continue
-            if role == "phone" and ty not in ("tel", "text", "number", ""):
-                continue
-            try:
-                if role == "wilaya":
-                    pick_option(el, code, wname)
-                    page.wait_for_timeout(1200)
-                elif role == "commune" and tag == "select":
-                    opts = el.evaluate("e=>[...e.options].filter(o=>o.value).map(o=>o.value)")
-                    if opts:
-                        el.select_option(opts[0])
-                        filled.add(role)
-                    used.add(i)
-                    break
-                elif role == "commune":
-                    el.fill(cust["address"][:60])
-                else:
-                    el.fill({"name": cust["name"], "phone": cust["phone"], "address": cust["address"], "note": cust["note"]}[role])
-                used.add(i)
-                filled.add(role)
+    for role, sel, val in (("name", "#full_name", cust["name"]), ("phone", "#phone", cust["phone"]), ("address", "#adresse", cust["address"])):
+        el = page.locator(sel).first
+        if el.count():
+            el.fill(val)
+            el.blur()
+            filled.add(role)
+    w = page.locator("#wilaya_id").first
+    if w.count():
+        pick_option(w, code, wname)
+        filled.add("wilaya")
+        page.wait_for_timeout(2000)  # commune list reloads (Livewire)
+    c = page.locator("#commune_id").first
+    if c.count():
+        for _ in range(10):
+            opts = c.evaluate("e=>[...e.options].filter(o=>o.value).map(o=>o.value)")
+            if opts:
+                c.select_option(opts[0])
+                filled.add("commune")
                 break
-            except PlaceError:
-                raise
-            except Exception:
-                continue
+            page.wait_for_timeout(700)
+        page.wait_for_timeout(1500)
+    n = page.locator("textarea").first
+    if n.count() and cust.get("note"):
+        try:
+            n.fill(cust["note"][:200])
+            n.blur()
+            filled.add("note")
+        except Exception:
+            pass
+    page.wait_for_timeout(1500)
     return filled
 
 
@@ -274,10 +269,14 @@ def cart_to_form(page, items, log):
     nxt.click()
     page.wait_for_timeout(2500)
     body = page.inner_text("body")
-    still_cart = wire(page, "model", "free_commission_prices", "input", exact=False).count() > 0
-    if still_cart:
-        m = re.search(r"(خطأ[^\n]{0,90}|erreur[^\n]{0,90}|error[^\n]{0,90})", body, re.I)
-        raise PlaceError("Sawa9ly rejected the cart: " + (m.group(0) if m else "stayed on the cart step"))
+    try:
+        page.wait_for_selector("#full_name", timeout=8000)
+        on_form = True
+    except Exception:
+        on_form = False
+    if not on_form:
+        m = re.search(r"(خطأ[^\n]{0,90}|erreur[^\n]{0,90}|error[^\n]{0,90}|عمولة[^\n]{0,60}5[^\n]{0,60})", body, re.I)
+        raise PlaceError("Sawa9ly rejected the cart: " + (m.group(0) if m else "checkout form did not open"))
     shot(page, "06_after_continue", log)
 
 
@@ -290,11 +289,13 @@ def place_one(page, items, cust, log):
     filled = fill_form(page, cust, log)
     log["filled"] = sorted(filled)
     shot(page, "07_form_filled", log)
-    if not {"name", "phone"} <= filled or not ({"address", "commune"} & filled):
+    if not {"name", "phone", "address", "wilaya", "commune"} <= filled:
         raise PlaceError("could not find the required checkout fields (" + ",".join(sorted(filled)) + ")")
     if not LIVE:
         return "DRY-RUN"
-    btn = page.get_by_role("button", name=SUBMIT_RX).last
+    btn = wire(page, "click", "submit", "button").first
+    if not btn.count():
+        btn = page.get_by_role("button", name=SUBMIT_RX).last
     if not btn.count():
         raise PlaceError("final confirm button not found")
     btn.click()
@@ -304,7 +305,10 @@ def place_one(page, items, cust, log):
         pass
     page.wait_for_timeout(1500)
     text = page.inner_text("body")
-    ok = bool(OK_RX.search(text)) or bool(re.search(r"(success|thank|confirm|order)", page.url, re.I))
+    if page.locator("[data-validation-error]").count() and page.locator("#full_name").count():
+        raise PlaceError("Sawa9ly form validation error (nothing was ordered)")
+    left_cart = "/panier" not in page.url
+    ok = bool(OK_RX.search(text)) or left_cart
     ref = re.search(r"(?:#|n[°o]\s*|num[eé]ro\s*|order\s*(?:id|number|no)?\s*[:#]?\s*)(\d{3,})", text, re.I)
     if not ok:
         raise PlaceError("submitted but success page not recognised - CHECK ON SAWA9LY BEFORE RETRYING", submitted=True)
