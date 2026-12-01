@@ -380,7 +380,7 @@ const toast=m=>{const e=$("#toast");e.textContent=m;e.style.display="block";clea
 
 async function jget(u,d){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw 0;return await r.json()}catch(e){return d}}
 async function load(){
-  CFG=Object.assign(CFG,await jget("./shop/config.json",{}));
+  CFG=Object.assign(CFG,await jget("./shop/config.json",{}));{const FJ=await jget("./shop/fees.json",{});if(FJ.fees)CFG.delivery_fees=Object.assign({},CFG.delivery_fees,FJ.fees)}
   OV=await jget("./shop/overrides.json",{});
   PRODUCTS=await jget("./shop/products.json",[]);
   if(CFG.supabase&&CFG.supabase.url&&CFG.supabase.anon_key){

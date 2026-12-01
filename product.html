@@ -96,7 +96,7 @@ const waNum=()=>((P&&P.supplier&&P.supplier.whatsapp)||CFG.whatsapp||"").replace
 const waLink=txt=>{const n=waNum();return n?`https://wa.me/${n}?text=${encodeURIComponent(txt||"")}`:"#"};
 
 async function load(){
-  CFG=Object.assign(CFG,await jget("./shop/config.json",{}));
+  CFG=Object.assign(CFG,await jget("./shop/config.json",{}));{const FJ=await jget("./shop/fees.json",{});if(FJ.fees)CFG.delivery_fees=Object.assign({},CFG.delivery_fees,FJ.fees)}
   OV=await jget("./shop/overrides.json",{});
   const q=new URLSearchParams(location.search),id=q.get("id")||"";
   if(q.get("src"))SS.set("aff_src",q.get("src"));
