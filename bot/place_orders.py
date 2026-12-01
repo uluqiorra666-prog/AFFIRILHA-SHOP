@@ -80,9 +80,10 @@ def norm(s):
 
 # ------------------------------------------------------------ browser helpers
 class PlaceError(Exception):
-    def __init__(self, msg, submitted=False):
+    def __init__(self, msg, submitted=False, final=False):
         super().__init__(msg)
         self.submitted = submitted
+        self.final = final  # True = do not retry, a human must look (nothing was ordered)
 
 
 def field_info(el):
@@ -280,6 +281,39 @@ def cart_to_form(page, items, log):
     shot(page, "06_after_continue", log)
 
 
+def read_fee(page):
+    lines = [l.strip() for l in page.inner_text("body").splitlines() if l.strip()]
+    for i, l in enumerate(lines):
+        if "سعر التوصيل" in l:
+            for nxt in [l] + lines[i + 1:i + 3]:
+                m = re.search(r"([\d][\d,\s.]*)\s*دج", nxt)
+                if m:
+                    return int(re.sub(r"\D", "", m.group(1)))
+    return None
+
+
+def read_total_with_delivery(page):
+    lines = [l.strip() for l in page.inner_text("body").splitlines() if l.strip()]
+    for i, l in enumerate(lines):
+        if "مع التوصيل" in l:
+            for nxt in [l] + lines[i + 1:i + 3]:
+                m = re.search(r"(\d[\d,\s.]*)\s*دج", nxt)
+                if m:
+                    return int(re.sub(r"\D", "", m.group(1)))
+    return None
+
+
+def check_fee(page, log):
+    """Sawa9ly's own delivery fee is charged to the customer as it is. We never change our price for it.
+    Only refuse when Sawa9ly shows no home-delivery fee at all (cannot be delivered/priced)."""
+    fee = read_fee(page)
+    log["sawa9ly_fee"] = fee
+    log["sawa9ly_total"] = read_total_with_delivery(page)
+    if fee is None:
+        raise PlaceError("NEEDS REVIEW: Sawa9ly shows no home-delivery fee for this wilaya (nothing was ordered)", final=True)
+    return fee
+
+
 def place_one(page, items, cust, log):
     """Returns external ref (str). Raises PlaceError(submitted=bool)."""
     clear_cart_except(page, [])  # always start from an empty cart
@@ -291,6 +325,7 @@ def place_one(page, items, cust, log):
     shot(page, "07_form_filled", log)
     if not {"name", "phone", "address", "wilaya", "commune"} <= filled:
         raise PlaceError("could not find the required checkout fields (" + ",".join(sorted(filled)) + ")")
+    check_fee(page, log)
     if not LIVE:
         return "DRY-RUN"
     btn = wire(page, "click", "submit", "button").first
@@ -316,17 +351,6 @@ def place_one(page, items, cust, log):
 
 
 # ------------------------------------------------------------ dry run
-def read_fee(page):
-    lines = [l.strip() for l in page.inner_text("body").splitlines() if l.strip()]
-    for i, l in enumerate(lines):
-        if "سعر التوصيل" in l:
-            for nxt in [l] + lines[i + 1:i + 3]:
-                m = re.search(r"([\d][\d,\s.]*)\s*دج", nxt)
-                if m:
-                    return int(re.sub(r"\D", "", m.group(1)))
-    return None
-
-
 def scan_fees(page, log):
     """Dry-run only: read Sawa9ly's home-delivery fee for every wilaya (first commune)."""
     w = page.locator("#wilaya_id").first
@@ -370,7 +394,10 @@ def dry_run():
         page.on("dialog", lambda d: d.accept())
         try:
             login(page, log)
-            place_one(page, [{"product_ref": prod["id"], "qty": 2, "unit_price": price}], cust, log)
+            cfgd = json.loads((ROOT / "shop" / "config.json").read_text(encoding="utf-8"))
+            shop_fee = int((cfgd.get("delivery_fees") or {}).get("16", cfgd.get("delivery_fee", 0)) or 0)
+            log["shop_fee_used"] = shop_fee
+            place_one(page, [{"product_ref": prod["id"], "qty": 2, "unit_price": price, "_base": base}], cust, log)
             log["result"] = "reached the final step without pressing confirm"
             try:
                 scan_fees(page, log)
@@ -390,7 +417,49 @@ def dry_run():
 
 
 # ------------------------------------------------------------ live
+def fees_main():
+    """Daily: read Sawa9ly's current home-delivery fee per wilaya -> shop/fees.json (no order is placed)."""
+    catalog = json.loads((ROOT / "shop" / "products.json").read_text(encoding="utf-8"))
+    cand = [p for p in catalog if p.get("in_stock") and not p.get("removed")]
+    if not cand:
+        raise SystemExit("no in-stock product to open the checkout with")
+    prod = min(cand, key=lambda p: p.get("base_price_dzd") or 10**9)
+    price = int(math.ceil((prod.get("base_price_dzd") or 1000) * 1.3 / 10) * 10)
+    log = {}
+    with sync_playwright() as pw:
+        br = pw.chromium.launch()
+        page = br.new_context(viewport={"width": 1280, "height": 900}).new_page()
+        page.on("dialog", lambda d: d.accept())
+        try:
+            login(page, log)
+            clear_cart_except(page, [])
+            add_to_cart(page, prod["id"], log)
+            cart_to_form(page, [{"product_ref": prod["id"], "qty": 1, "unit_price": price}], log)
+            scan_fees(page, log)
+        finally:
+            try:
+                clear_cart_except(page, [])
+            except Exception:
+                pass
+            br.close()
+    fees = {k.zfill(2): v for k, v in (log.get("delivery_fees_home") or {}).items() if v}
+    if len(fees) < 40:
+        raise SystemExit(f"only {len(fees)} fees read - not saving (site layout changed?)")
+    path = ROOT / "shop" / "fees.json"
+    try:
+        old = json.loads(path.read_text(encoding="utf-8")).get("fees", {})
+    except Exception:
+        old = {}
+    merged = {**old, **fees}  # a wilaya that returned nothing keeps its last known fee
+    changed = {k: (old.get(k), v) for k, v in merged.items() if old.get(k) != v}
+    path.write_text(json.dumps({"updated": now(), "fees": merged}, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"fees saved: {len(merged)} wilayas, {len(changed)} changed", dict(list(changed.items())[:10]))
+
+
 def main():
+    if os.environ.get("FEES") == "1":
+        fees_main()
+        return
     if not LIVE:
         dry_run()
         return
@@ -443,6 +512,7 @@ def main():
                 elif p.get("base_price_dzd") and it["unit_price"] < math.ceil(p["base_price_dzd"] * MIN_COMMISSION):
                     problem = "price below Sawa9ly cost + 5% minimum commission"
                 else:
+                    it["_base"] = p.get("base_price_dzd")
                     sb("PATCH", f"order_items?id=eq.{it['id']}", {"base_cost": p.get("base_price_dzd")})
                 if problem:
                     break
@@ -456,16 +526,20 @@ def main():
                     logged_in = True
                 cust = {"name": order["customer_name"], "phone": order["phone"], "wilaya": order["wilaya"], "address": order["address"], "note": order.get("note") or ""}
                 ref = place_one(page, items, cust, log)
-                sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": "placed", "external_ref": ref, "error": None, "updated_at": now()})
+                sf, shop_fee = log.get("sawa9ly_fee"), int(order.get("delivery_fee") or 0)
+                note = f"info: Sawa9ly delivery fee {sf} DA, shop showed {shop_fee} DA" if sf is not None and sf != shop_fee else None
+                sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": "placed", "external_ref": ref, "error": note, "updated_at": now()})
                 print(f"order #{oid}: placed on Sawa9ly (ref {ref})")
             except PlaceError as e:
-                if e.submitted:
+                if e.final:
+                    sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": "failed", "error": str(e)[:300], "updated_at": now()})
+                elif e.submitted:
                     sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": "failed", "error": str(e)[:300], "updated_at": now()})
                 else:
                     att = max(i.get("attempts") or 0 for i in items) + 1
                     st = "failed" if att >= MAX_ATTEMPTS else "pending"
                     sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": st, "attempts": att, "error": str(e)[:300], "updated_at": now()})
-                print(f"order #{oid}: {'FAILED' if e.submitted else 'retry later'} - {e}")
+                print(f"order #{oid}: {'FAILED' if (e.submitted or e.final) else 'retry later'} - {e}")
             except Exception as e:
                 sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": "failed", "error": ("unexpected: " + type(e).__name__)[:300], "updated_at": now()})
                 print(f"order #{oid}: unexpected error {type(e).__name__}")
