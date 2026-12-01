@@ -13,7 +13,7 @@ LIVE (LIVE=1): reads pending Sawa9ly items from Supabase, validates them, places
 Safety rules (always on in LIVE):
 - kill switch  - settings.auto_place must be true (dashboard toggle)
 - daily cap    - settings.daily_cap orders per day
-- price check  - unit_price must be >= Sawa9ly cost (blocks tampered / underpriced orders)
+- price check  - unit_price must be >= Sawa9ly cost + 5% (blocks tampered / underpriced orders)
 - stock check  - product must be in stock and not removed in the catalog
 - never retries an order once the final button was pressed (no double orders);
     it is marked "failed" for a human to check in the dashboard.
@@ -23,6 +23,7 @@ import os
 import re
 import sys
 import json
+import math
 import time
 import unicodedata
 from datetime import datetime, timezone
@@ -52,6 +53,7 @@ RX = {
 }
 ADD_RX = re.compile(r"(add to cart|ajouter|panier|أضف|اضف|اضافة|إضافة|cart)", re.I)
 NEXT_STEP_RX = re.compile(r"(استمرار|continuer|next|suivant)", re.I)
+MIN_COMMISSION = 1.05  # Sawa9ly: minimum commission 5% above the Sawa9ly price
 SUBMIT_RX = re.compile(r"(confirm|place order|order now|commander|valider|passer|finaliser|checkout|تأكيد|إتمام|اتمام|اطلب|طلب|إرسال|ارسال)", re.I)
 OK_RX = re.compile(r"(thank|merci|شكرا|success|réussi|succ[eè]s|تم (ال)?(تسجيل|إرسال|ارسال|إنشاء|انشاء|طلب)|order (placed|received|confirmed)|commande (confirm|re[cç]u|pass))", re.I)
 
@@ -84,7 +86,10 @@ class PlaceError(Exception):
 
 
 def field_info(el):
-    attrs = " ".join((el.get_attribute(a) or "") for a in ("name", "id", "placeholder", "aria-label", "type", "wire:model", "wire:model.defer", "wire:model.live", "wire:model.blur"))
+    try:
+        attrs = el.evaluate("e=>[...e.attributes].filter(a=>!['class','style'].includes(a.name)).map(a=>a.name+' '+a.value).join(' ')")
+    except Exception:
+        attrs = ""
     try:
         label = el.evaluate("e=>{const l=(e.labels&&e.labels[0])||e.closest('label')||(e.id&&document.querySelector('label[for=\"'+e.id+'\"]'));return l?l.innerText:''}")
     except Exception:
@@ -92,12 +97,18 @@ def field_info(el):
     return (attrs + " " + (label or "")).lower()
 
 
+NOISE_RX = re.compile(r"(free_commission|products_quantity|wire:model\S* search\b|name q\b)", re.I)
+
+
 def visible_fields(page):
     out = []
     for el in page.locator("input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]),textarea,select").all():
         try:
             if el.is_visible() and el.is_enabled():
-                out.append((el, field_info(el), el.evaluate("e=>e.tagName.toLowerCase()"), (el.get_attribute("type") or "").lower()))
+                info = field_info(el)
+                if NOISE_RX.search(info):
+                    continue  # search box / cart price / cart quantity are not checkout fields
+                out.append((el, info, el.evaluate("e=>e.tagName.toLowerCase()"), (el.get_attribute("type") or "").lower()))
         except Exception:
             pass
     return out
@@ -165,6 +176,17 @@ def fill_form(page, cust, log):
     return filled
 
 
+def describe_page(page, log, key):
+    """Dry-run only (fake data): visible buttons + text lines, to calibrate the bot."""
+    try:
+        btns = page.evaluate("()=>[...document.querySelectorAll('button,a[role=button]')].filter(b=>b.offsetParent!==null).map(b=>({t:(b.innerText||'').trim().slice(0,40),w:b.getAttribute('wire:click')||''})).filter(x=>x.t||x.w)")
+        txt = page.inner_text("main") if page.locator("main").count() else page.inner_text("body")
+        lines = [l.strip() for l in txt.splitlines() if l.strip()]
+        log.setdefault("pages", {})[key] = {"url": page.url, "buttons": btns[:40], "text": lines[:70]}
+    except Exception:
+        pass
+
+
 def shot(page, name, log):
     if LIVE:
         return  # never store pages that contain customer data
@@ -175,6 +197,7 @@ def shot(page, name, log):
     except Exception:
         pass
     log.setdefault("steps", []).append({"step": name, "url": page.url})
+    describe_page(page, log, name)
 
 
 def login(page, log):
@@ -188,81 +211,85 @@ def login(page, log):
     shot(page, "01_logged_in", log)
 
 
-def add_to_cart(page, prod_id, qty, log):
+def wire(page, kind, value, tag="*", exact=True):
+    """Find an element by its Livewire binding, ignoring modifiers (wire:click, wire:click.prevent, wire:model.live.debounce.500ms ...)."""
+    cond = f".='{value}'" if exact else f"contains(., '{value}')"
+    return page.locator(f"xpath=//{tag}[@*[starts-with(name(),'wire:{kind}')][{cond}]]")
+
+
+def clear_cart_except(page, keep):
+    """Remove every item from the Sawa9ly cart that is not in `keep` (stale items would end up in the order)."""
+    page.goto(f"{BASE}/panier", wait_until="networkidle")
+    for _ in range(40):
+        ids = [int(x) for x in re.findall(r"removeFromCart\((\d+)\)", page.content())]
+        extra = [i for i in ids if i not in keep]
+        if not extra:
+            return
+        wire(page, "click", f"removeFromCart({extra[0]})", "button").first.click()
+        page.wait_for_timeout(1500)
+    raise PlaceError("could not empty the Sawa9ly cart")
+
+
+def add_to_cart(page, prod_id, log):
     page.goto(f"{BASE}/product/{prod_id}", wait_until="networkidle")
     shot(page, f"02_product_{prod_id}", log)
-    btn = None
-    for sel in ('button[wire\\:click*="addToCart"]', 'button[wire\\:click\\.prevent*="addToCart"]'):
-        loc = page.locator(sel).first
-        if loc.count() and loc.is_visible():
-            btn = loc
-            break
-    if btn is None:
-        loc = page.get_by_role("button", name=ADD_RX).first
-        if loc.count():
-            btn = loc
-    if btn is None:
+    # the button turns into "remove from cart" once added -> never click it twice
+    rem = wire(page, "click", "removeFromCart", "button").first
+    if rem.count() and rem.is_visible():
+        return
+    add = wire(page, "click", "addToCart", "button").filter(has_text="أضف إلى السلة").first
+    if not add.count():
+        add = page.get_by_role("button", name=ADD_RX).first
+    if not add.count():
         raise PlaceError(f"add-to-cart button not found for product {prod_id}")
-    q = page.locator('input[type="number"]').first
-    if qty > 1 and q.count() and q.is_visible():
-        q.fill(str(qty))
-        btn.click()
-        page.wait_for_timeout(1200)
-    else:
-        for _ in range(qty):
-            btn.click()
-            page.wait_for_timeout(1200)
+    add.click()
+    page.wait_for_timeout(2000)
+    if not wire(page, "click", "removeFromCart", "button").count():
+        raise PlaceError(f"product {prod_id} did not enter the cart")
     shot(page, f"03_after_add_{prod_id}", log)
 
 
-def go_checkout(page, log):
-    if not re.search(r"/(panier|cart|checkout)(/|$)", page.url):
-        for sel in ('a[href*="/panier"]', 'a[href*="/cart"]', 'a[href*="/checkout"]'):
-            loc = page.locator(sel).first
-            if loc.count() and loc.is_visible():
-                try:
-                    loc.click(timeout=4000)
-                    page.wait_for_load_state("networkidle", timeout=15000)
-                    break
-                except Exception:
-                    continue
-        else:
-            for path in ("/panier", "/checkout", "/cart"):
-                page.goto(BASE + path, wait_until="networkidle")
-                if page.url.rstrip("/").endswith(path):
-                    break
-    shot(page, "04_cart_or_checkout", log)
-
-    if not [f for f in visible_fields(page) if re.search(RX["phone"], f[1], re.I)]:
-        step_btn = page.locator('button[wire\\:click*="next_step"]').first
-        if not step_btn.count():
-            step_btn = page.get_by_role("button", name=NEXT_STEP_RX).first
-        if step_btn.count() and step_btn.is_visible():
-            step_btn.click()
+def cart_to_form(page, items, log):
+    """On /panier: set quantity + OUR selling price (free commission) per item, then press continue."""
+    page.goto(f"{BASE}/panier", wait_until="networkidle")
+    shot(page, "04_cart", log)
+    for it in items:
+        pid = it["product_ref"]
+        q = wire(page, "model", f"products_quantity.{pid}", "input").first
+        pr = wire(page, "model", f"free_commission_prices.{pid}", "input").first
+        if not q.count() or not pr.count():
+            raise PlaceError(f"cart fields not found for product {pid}")
+        if int(it["qty"]) != 1:
+            q.fill(str(int(it["qty"])))
             page.wait_for_timeout(1500)
-            try:
-                page.locator('input[wire\\:model*="phone"], input[wire\\:model*="name"], input[wire\\:model*="adresse"]').first.wait_for(state="visible", timeout=10000)
-            except Exception:
-                pass
-            shot(page, "05_checkout_form", log)
-        else:
-            nxt = page.get_by_role("button", name=SUBMIT_RX).first
-            if not nxt.count():
-                nxt = page.locator('main a[href*="checkout"], main a[href*="panier"], main a[href*="cart"]').first
-            if nxt.count() and nxt.is_visible():
-                nxt.click()
-                page.wait_for_load_state("networkidle", timeout=15000)
-                shot(page, "05_checkout_form", log)
+        pr.fill(str(int(it["unit_price"])))
+        pr.blur()
+        page.wait_for_timeout(1800)
+    shot(page, "05_cart_priced", log)
+    nxt = wire(page, "click", "next_step", "button").first
+    if not nxt.count():
+        nxt = page.get_by_role("button", name=NEXT_STEP_RX).first
+    if not nxt.count():
+        raise PlaceError("continue button not found in the cart")
+    nxt.click()
+    page.wait_for_timeout(2500)
+    body = page.inner_text("body")
+    still_cart = wire(page, "model", "free_commission_prices", "input", exact=False).count() > 0
+    if still_cart:
+        m = re.search(r"(خطأ[^\n]{0,90}|erreur[^\n]{0,90}|error[^\n]{0,90})", body, re.I)
+        raise PlaceError("Sawa9ly rejected the cart: " + (m.group(0) if m else "stayed on the cart step"))
+    shot(page, "06_after_continue", log)
 
 
 def place_one(page, items, cust, log):
     """Returns external ref (str). Raises PlaceError(submitted=bool)."""
+    clear_cart_except(page, [])  # always start from an empty cart
     for it in items:
-        add_to_cart(page, it["product_ref"], it["qty"], log)
-    go_checkout(page, log)
+        add_to_cart(page, it["product_ref"], log)
+    cart_to_form(page, items, log)
     filled = fill_form(page, cust, log)
     log["filled"] = sorted(filled)
-    shot(page, "06_form_filled", log)
+    shot(page, "07_form_filled", log)
     if not {"name", "phone"} <= filled or not ({"address", "commune"} & filled):
         raise PlaceError("could not find the required checkout fields (" + ",".join(sorted(filled)) + ")")
     if not LIVE:
@@ -292,18 +319,25 @@ def dry_run():
         print("No in-stock product in the catalog to test with.")
         return
     prod = cand[0]
+    base = prod.get("base_price_dzd") or 1000
+    price = int(math.ceil(base * 1.3 / 10) * 10)  # a typical selling price (cost + 30%)
     cust = {"name": "Test Client", "phone": "0550000000", "wilaya": "16 - Alger", "address": "Rue Test 1", "note": "dry run"}
     log = {"mode": "dry-run", "product": prod["id"]}
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         page = br.new_context(viewport={"width": 1280, "height": 900}).new_page()
+        page.on("dialog", lambda d: d.accept())
         try:
             login(page, log)
-            place_one(page, [{"product_ref": prod["id"], "qty": 1}], cust, log)
+            place_one(page, [{"product_ref": prod["id"], "qty": 2, "unit_price": price}], cust, log)
             log["result"] = "reached the final step without pressing confirm"
         except Exception as e:
             log["result"] = f"stopped: {e}"
             shot(page, "99_stopped", log)
+        try:  # leave your Sawa9ly cart clean
+            clear_cart_except(page, [])
+        except Exception:
+            pass
         br.close()
     DEBUG.mkdir(exist_ok=True)
     (DEBUG / "report.json").write_text(json.dumps(log, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -338,6 +372,7 @@ def main():
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         page = br.new_context(viewport={"width": 1280, "height": 900}).new_page()
+        page.on("dialog", lambda d: d.accept())
         log = {}
         logged_in = False
         handled = 0
@@ -360,8 +395,8 @@ def main():
                     problem = "product no longer on Sawa9ly"
                 elif not p.get("in_stock"):
                     problem = "out of stock on Sawa9ly"
-                elif p.get("base_price_dzd") and it["unit_price"] < p["base_price_dzd"]:
-                    problem = "price below Sawa9ly cost"
+                elif p.get("base_price_dzd") and it["unit_price"] < math.ceil(p["base_price_dzd"] * MIN_COMMISSION):
+                    problem = "price below Sawa9ly cost + 5% minimum commission"
                 else:
                     sb("PATCH", f"order_items?id=eq.{it['id']}", {"base_cost": p.get("base_price_dzd")})
                 if problem:
