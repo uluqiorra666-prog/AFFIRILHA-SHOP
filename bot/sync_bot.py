@@ -12,6 +12,7 @@ Pages only: `python bot/sync_bot.py --pages-only` rebuilds share pages + sitemap
 Prices: the bot stores the SUPPLIER price (base_price_dzd). Your selling price is
 computed from shop/config.json + shop/overrides.json (edited in admin.html).
 """
+import math
 import os
 import re
 import sys
@@ -110,18 +111,20 @@ def num(v, default=0.0):
 def price_of(p, cfg, ov):
     """Same formula as index.html / admin.html."""
     o = ov.get(str(p["id"]), {})
-    if num(o.get("price")) > 0:
-        return int(num(o["price"]))
     base = p.get("base_price_dzd")
     if base is None:
-        return None
+        return int(num(o["price"])) if num(o.get("price")) > 0 else None
+    rr = int(num(cfg.get("round_to"), 50)) or 1
+    floor = int(math.ceil(base * 1.05 / rr) * rr)  # Sawa9ly requires at least cost + 5%
+    if num(o.get("price")) > 0:
+        return max(int(num(o["price"])), floor)
     pct = o.get("markup_percent")
     pct = cfg.get("markup_percent", 0) if pct in (None, "") else num(pct)
     flat = o.get("markup_flat")
     flat = cfg.get("markup_flat", 0) if flat in (None, "") else num(flat)
     r = int(num(cfg.get("round_to"), 50)) or 1
     v = base * (1 + num(pct) / 100) + num(flat)
-    return int(int(v / r + 0.5) * r)
+    return max(int(int(v / r + 0.5) * r), floor)
 
 
 MAX_IMG_SIDE = 900
