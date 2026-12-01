@@ -81,10 +81,14 @@ let OV={},P=null,qty=1,done=null;
 
 function priceOf(p){
   if(p.source==="supplier")return p.price;
-  const o=OV[p.id]||{};if(+o.price>0)return Math.round(+o.price);if(p.base_price_dzd==null)return null;
+  const o=OV[p.id]||{};
+  if(p.base_price_dzd==null)return +o.price>0?Math.round(+o.price):null;
+  const r=+CFG.round_to||1;
+  const floor=Math.ceil(p.base_price_dzd*1.05/r)*r; /* Sawa9ly needs at least cost + 5% */
+  if(+o.price>0)return Math.max(Math.round(+o.price),floor);
   const pct=(o.markup_percent===undefined||o.markup_percent==="")?+CFG.markup_percent||0:+o.markup_percent;
   const flat=(o.markup_flat===undefined||o.markup_flat==="")?+CFG.markup_flat||0:+o.markup_flat;
-  const r=+CFG.round_to||1;return Math.floor((p.base_price_dzd*(1+pct/100)+flat)/r+0.5)*r;
+  return Math.max(Math.floor((p.base_price_dzd*(1+pct/100)+flat)/r+0.5)*r,floor);
 }
 const imgSrc=s=>/^https?:/.test(s||"")?esc(s):"./shop/"+esc(s||"");
 function track(ev,d){try{if(window.fbq)fbq("track",ev,d||{});if(window.gtag)gtag("event",ev,d||{})}catch(e){}}
