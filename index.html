@@ -503,7 +503,7 @@ async function submitOrder(ids,tot,cust,lines){
   const btn=$("#checkout");btn.disabled=true;
   try{
     const items=ids.map(id=>{const p=PRODUCTS.find(x=>x.id==id);return{source:p.source==="supplier"?"supplier":"sawa9ly",ref:String(p.id),title:titleOf(p),qty:cart[id],price:priceOf(p)}});
-    const res=await SB.rpc("place_order",{name:cust.n,phone:cust.p,wilaya:cust.wn,address:cust.a,note:cust.note,delivery_fee:tot.fee,discount:tot.disc,src:SS.get("aff_src")||"",items});
+    const res=await SB.rpc("place_order",{payload:{name:cust.n,phone:cust.p,wilaya:cust.wn,address:cust.a,note:cust.note,delivery_fee:tot.fee,discount:tot.disc,src:SS.get("aff_src")||"",items}});
     track("Purchase",{value:res.total,currency:"DZD"});
     cart={};coupon=null;save();closeCart();showDone(res.order_id,res.total);
   }catch(e){

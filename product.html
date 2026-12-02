@@ -167,8 +167,8 @@ async function submit(){
   const btn=$("#go");btn.disabled=true;
   track("InitiateCheckout",{value:sub+f,currency:"DZD"});
   try{
-    const res=await SB.rpc("place_order",{name:n,phone:$("#f_phone").value,wilaya:wn,address:a,note:no,delivery_fee:f,discount:0,src:SS.get("aff_src")||"",
-      items:[{source:P.source==="supplier"?"supplier":"sawa9ly",ref:String(P.id),title:P.title,qty,price}]});
+    const res=await SB.rpc("place_order",{payload:{name:n,phone:$("#f_phone").value,wilaya:wn,address:a,note:no,delivery_fee:f,discount:0,src:SS.get("aff_src")||"",
+      items:[{source:P.source==="supplier"?"supplier":"sawa9ly",ref:String(P.id),title:P.title,qty,price}]}});
     track("Purchase",{value:res.total,currency:"DZD"});done={id:res.order_id,total:res.total};draw();window.scrollTo(0,0);
   }catch(e){
     if(e&&e.status&&e.status<500&&e.status!==429){$("#err").textContent=e.message;btn.disabled=false}
