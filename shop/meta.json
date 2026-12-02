@@ -1,12 +1,10 @@
 {
-  "last_sync": "2026-12-01T22:27:05Z",
+  "last_sync": "2026-12-02T01:42:21Z",
   "total": 2341,
   "active": 2334,
   "in_stock": 2305,
   "out_of_stock": 29,
   "removed": 7,
-  "last_events": {
-    "new": 12
-  },
-  "run_url": "https://github.com/uluqiorra666-prog/sawa9ly-shop/actions/runs/46759757223"
+  "last_events": {},
+  "run_url": "https://github.com/uluqiorra666-prog/sawa9ly-shop/actions/runs/46789265515"
 }
