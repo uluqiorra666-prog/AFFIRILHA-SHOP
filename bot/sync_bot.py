@@ -43,6 +43,7 @@ F_CHANGES = SHOP / "changes.json"
 F_META = SHOP / "meta.json"
 
 PAGES_ONLY = "--pages-only" in sys.argv
+QUICK = "--quick" in sys.argv
 MAX_PAGES_PER_CATEGORY = 60
 MAX_GALLERY = 4
 DELAY = 0.3
@@ -260,16 +261,74 @@ def product_details(session, prod_id):
     return out
 
 
+DETAIL_BUDGET = [120]   # at most this many OLD products get their details refreshed per run (spreads the weekly refresh)
+
+
+def card_id(card):
+    link = card.select_one('a[href*="/product/"]')
+    m = re.search(r"/product/(\d+)", link.get("href", "") if link else "")
+    return int(m.group(1)) if m else None
+
+
+def build_item(session, card, prod_id, cat_name, prev, ts, force_details=False):
+    img = card.select_one("img")
+    title_el = card.select_one("a span")
+    price_el = card.select_one("div.text-center.font-bold")
+    cart_btn = card.select_one('button[wire\\:click\\.prevent*="addToCart"]')
+
+    title = title_el.get_text(strip=True) if title_el else (img.get("alt", "").strip() if img else "")
+    base = parse_price(price_el.get_text(" ", strip=True)) if price_el else None
+    main_src = img.get("src", "").strip() if img else None
+    local_main = download_image(session, main_src, str(prod_id))
+
+    item = {
+        "id": prod_id,
+        "title": title,
+        "category": cat_name,
+        "base_price_dzd": base,
+        "image": local_main,
+        "gallery": [local_main] if local_main else [],
+        "description": "",
+        "in_stock": cart_btn is not None,
+        "removed": False,
+        "source_url": f"{BASE_URL}/product/{prod_id}",
+    }
+
+    old = prev.get(prod_id)
+    never = old is None or not old.get("details_at")
+    due = (not never) and parse_ts(old["details_at"]) < datetime.now(timezone.utc) - timedelta(days=DETAILS_REFRESH_DAYS)
+    refresh = never or force_details
+    if due and not refresh and DETAIL_BUDGET[0] > 0:
+        DETAIL_BUDGET[0] -= 1
+        refresh = True
+    if refresh:
+        det = product_details(session, prod_id)
+        item["description"] = det["description"] or (old or {}).get("description", "")
+        extra = [u for u in det["gallery"] if u and u != main_src][: MAX_GALLERY - 1]
+        for i, u in enumerate(extra, start=1):
+            p = download_image(session, u, f"{prod_id}_{i}")
+            if p:
+                item["gallery"].append(p)
+        if len(item["gallery"]) <= 1 and old:
+            item["gallery"] = old.get("gallery") or item["gallery"]
+        item["details_at"] = ts
+    else:
+        item["description"] = old.get("description", "")
+        item["gallery"] = old.get("gallery") or item["gallery"]
+        item["details_at"] = old["details_at"]
+    return item
+
+
 def scrape_category(session, cid, cat_name, seen_ids, prev, ts):
     products = []
-    page = 1
+    page, last_ids = 1, None
     while page <= MAX_PAGES_PER_CATEGORY:
         url = f"{BASE_URL}/category/{cid}" + ("" if page == 1 else f"?page={page}")
         try:
             soup = BeautifulSoup(get(session, url).text, "html.parser")
         except Exception as e:
             print(f"  page failed {url}: {e}")
-            break
+            raise RuntimeError(f"category {cat_name} page {page} could not be read - aborting so nothing is wrongly removed")
 
         cards = soup.select('div[wire\\:snapshot*=\'"name":"product"\']')
         if not cards:
@@ -277,69 +336,35 @@ def scrape_category(session, cid, cat_name, seen_ids, prev, ts):
                 print(f"  [{cat_name}] no product cards found (selector may need an update)")
             break
 
+        page_ids = [card_id(c) for c in cards]
+        # keep going while the page still has product cards (a page full of products already seen
+        # in another category must NOT stop the category); stop if the site repeats the same page
+        if page_ids == last_ids:
+            break
+        last_ids = page_ids
+
         new_on_page = 0
-        for card in cards:
-            link = card.select_one('a[href*="/product/"]')
-            href = link.get("href", "") if link else ""
-            m = re.search(r"/product/(\d+)", href)
-            prod_id = int(m.group(1)) if m else None
+        for card, prod_id in zip(cards, page_ids):
             if not prod_id or prod_id in seen_ids:
                 continue
             seen_ids.add(prod_id)
             new_on_page += 1
-
-            img = card.select_one("img")
-            title_el = card.select_one("a span")
-            price_el = card.select_one("div.text-center.font-bold")
-            cart_btn = card.select_one('button[wire\\:click\\.prevent*="addToCart"]')
-
-            title = title_el.get_text(strip=True) if title_el else (img.get("alt", "").strip() if img else "")
-            base = parse_price(price_el.get_text(" ", strip=True)) if price_el else None
-            main_src = img.get("src", "").strip() if img else None
-            local_main = download_image(session, main_src, str(prod_id))
-
-            item = {
-                "id": prod_id,
-                "title": title,
-                "category": cat_name,
-                "base_price_dzd": base,
-                "image": local_main,
-                "gallery": [local_main] if local_main else [],
-                "description": "",
-                "in_stock": cart_btn is not None,
-                "removed": False,
-                "source_url": f"{BASE_URL}/product/{prod_id}",
-            }
-
-            old = prev.get(prod_id)
-            stale = (
-                old is None
-                or not old.get("details_at")
-                or parse_ts(old["details_at"]) < datetime.now(timezone.utc) - timedelta(days=DETAILS_REFRESH_DAYS)
-            )
-            if stale:
-                det = product_details(session, prod_id)
-                item["description"] = det["description"] or (old or {}).get("description", "")
-                extra = [u for u in det["gallery"] if u and u != main_src][: MAX_GALLERY - 1]
-                for i, u in enumerate(extra, start=1):
-                    p = download_image(session, u, f"{prod_id}_{i}")
-                    if p:
-                        item["gallery"].append(p)
-                if len(item["gallery"]) <= 1 and old:
-                    item["gallery"] = old.get("gallery") or item["gallery"]
-                item["details_at"] = ts
-            else:
-                item["description"] = old.get("description", "")
-                item["gallery"] = old.get("gallery") or item["gallery"]
-                item["details_at"] = old["details_at"]
-
-            products.append(item)
+            products.append(build_item(session, card, prod_id, cat_name, prev, ts))
 
         print(f"  [{cat_name}] page {page}: +{new_on_page}")
-        if new_on_page == 0:
-            break
         page += 1
     return products
+
+
+def quick_new(session, prev, ts):
+    """Quick mode: read the newest products shown on the dashboard and return the ones we do not know yet."""
+    soup = BeautifulSoup(get(session, f"{BASE_URL}/dashboard").text, "html.parser")
+    out = []
+    for card in soup.select('div[wire\\:snapshot*=\'"name":"product"\']'):
+        pid = card_id(card)
+        if pid and pid not in prev:
+            out.append(build_item(session, card, pid, "New", prev, ts, force_details=True))
+    return out
 
 
 # ---------------------------------------------------------------- change tracking
@@ -372,13 +397,17 @@ def merge(old, scraped, ts):
                 if ob and nb and ob != nb:
                     events.append(event(ts, "price_up" if nb > ob else "price_down", s, f"{ob} → {nb} DZD"))
         s["last_seen"] = ts
+        s["missed"] = 0
         out.append(s)
 
     for pid, o in prev.items():
         if pid in seen:
             continue
         if not o.get("removed"):
-            o = dict(o, removed=True, in_stock=False, removed_at=ts)
+            if int(o.get("missed") or 0) < 1:
+                out.append(dict(o, missed=1))  # first miss: keep it, only remove if missing in two full scans in a row
+                continue
+            o = dict(o, removed=True, in_stock=False, removed_at=ts, missed=2)
             events.append(event(ts, "removed", o, "No longer listed on Sawa9ly"))
             out.append(o)
         elif parse_ts(o.get("removed_at", ts)) > datetime.now(timezone.utc) - timedelta(days=REMOVED_KEEP_DAYS):
@@ -488,6 +517,22 @@ def main():
         })
         if not login(s, email, password):
             raise RuntimeError("Login failed on GitHub runner.")
+        if QUICK:
+            fresh = quick_new(s, prev, ts)
+            if not fresh:
+                print("Quick check: nothing new.")
+                return
+            for p in fresh:
+                p["first_seen"] = ts
+                p["last_seen"] = ts
+                p["missed"] = 0
+            products = fresh + old
+            events = [event(ts, "new", p, f"{p.get('base_price_dzd')} DZD") for p in fresh]
+            save_json(F_CHANGES, (events + load_json(F_CHANGES, []))[:MAX_EVENTS])
+            save_json(F_PRODUCTS, sorted(products, key=lambda p: p["id"], reverse=True))
+            write_pages(products, cfg, ov)
+            print(f"Quick check: {len(fresh)} new product(s):", [p["title"][:40] for p in fresh])
+            return
         cats = discover_categories(s)
         print("Categories:", cats)
 
