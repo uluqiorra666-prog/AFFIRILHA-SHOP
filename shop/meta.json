@@ -1,10 +1,14 @@
 {
-  "last_sync": "2026-12-02T06:23:04Z",
-  "total": 2341,
-  "active": 2334,
-  "in_stock": 2305,
-  "out_of_stock": 29,
-  "removed": 7,
-  "last_events": {},
-  "run_url": "https://github.com/uluqiorra666-prog/sawa9ly-shop/actions/runs/46824129292"
+  "last_sync": "2026-12-02T22:52:23Z",
+  "total": 2348,
+  "active": 2323,
+  "in_stock": 2295,
+  "out_of_stock": 28,
+  "removed": 25,
+  "last_events": {
+    "new": 7,
+    "price_down": 2,
+    "removed": 18
+  },
+  "run_url": "https://github.com/uluqiorra666-prog/sawa9ly-shop/actions/runs/46989155350"
 }
