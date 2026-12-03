@@ -21,6 +21,14 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            bot
+            shop/products.json
+            shop/config.json
+            shop/fees.json
+          sparse-checkout-cone-mode: false
+          filter: blob:none            # do not download the 2,200 product photos
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

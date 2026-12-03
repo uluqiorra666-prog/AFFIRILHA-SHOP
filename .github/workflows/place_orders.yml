@@ -21,9 +21,17 @@ jobs:
   place:
     if: github.event_name == 'workflow_dispatch' || vars.SAWA9LY_LIVE == '1'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            bot
+            shop/products.json
+            shop/config.json
+            shop/fees.json
+          sparse-checkout-cone-mode: false
+          filter: blob:none            # do not download the 2,200 product photos
 
       - uses: actions/setup-python@v5
         with:
