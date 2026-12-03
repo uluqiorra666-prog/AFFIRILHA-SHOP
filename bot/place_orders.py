@@ -197,13 +197,20 @@ def shot(page, name, log):
 
 
 def login(page, log):
-    page.goto(f"{BASE}/login", wait_until="domcontentloaded")
-    page.fill('input[type="email"], input[name="email"]', EMAIL)
-    page.fill('input[type="password"], input[name="password"]', PASSWORD)
-    page.click('button[type="submit"]')
-    page.wait_for_load_state("networkidle", timeout=20000)
-    if "/login" in page.url:
-        raise PlaceError("Sawa9ly login failed")
+    for attempt in range(1, 4):  # retry: another bot or a session reset can kick us out
+        try:
+            page.goto(f"{BASE}/login", wait_until="domcontentloaded")
+            page.fill('input[type="email"], input[name="email"]', EMAIL)
+            page.fill('input[type="password"], input[name="password"]', PASSWORD)
+            page.click('button[type="submit"]')
+            page.wait_for_load_state("networkidle", timeout=20000)
+            if "/login" not in page.url:
+                break
+        except Exception:
+            pass
+        if attempt == 3:
+            raise PlaceError("Sawa9ly login failed")
+        page.wait_for_timeout(5000 * attempt)
     shot(page, "01_logged_in", log)
 
 
