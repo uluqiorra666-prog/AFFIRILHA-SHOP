@@ -134,12 +134,40 @@ def pick_option(el, wanted_code, wanted_name):
     el.select_option(best)
 
 
+def local_phone(p):
+    """Sawa9ly wants an Algerian number like 0557982235 (no +213 / 00213 prefix, no spaces)."""
+    d = re.sub(r"\D", "", p or "")
+    if d.startswith("00213"):
+        d = d[5:]
+    elif d.startswith("213"):
+        d = d[3:]
+    if len(d) == 9:
+        d = "0" + d
+    return d
+
+
+def form_errors(page):
+    """Visible validation messages of the Sawa9ly form (no customer values), for the error report."""
+    try:
+        msgs = page.evaluate("""() => [...document.querySelectorAll('[data-validation-error], .text-danger-600, .text-red-500, .text-red-600, .invalid-feedback, [role=alert]')]
+            .map(e => (e.innerText || '').trim()).filter(t => t && t.length < 160)""")
+    except Exception:
+        msgs = []
+    out, seen = [], set()
+    for m in msgs:
+        m = re.sub(r"\d{4,}", "#", m)
+        if m not in seen:
+            seen.add(m)
+            out.append(m)
+    return " | ".join(out)[:300]
+
+
 def fill_form(page, cust, log):
     """Sawa9ly checkout (Filament form): #full_name #phone #adresse #wilaya_id #commune_id textarea(note)."""
     filled = set()
     code = re.match(r"\s*(\d+)", cust["wilaya"]).group(1) if re.match(r"\s*(\d+)", cust["wilaya"]) else "0"
     wname = re.sub(r"^\s*\d+\s*[-–:.]?\s*", "", cust["wilaya"])
-    for role, sel, val in (("name", "#full_name", cust["name"]), ("phone", "#phone", cust["phone"]), ("address", "#adresse", cust["address"])):
+    for role, sel, val in (("name", "#full_name", cust["name"]), ("phone", "#phone", local_phone(cust["phone"])), ("address", "#adresse", cust["address"])):
         el = page.locator(sel).first
         if el.count():
             el.fill(val)
@@ -348,7 +376,7 @@ def place_one(page, items, cust, log):
     page.wait_for_timeout(1500)
     text = page.inner_text("body")
     if page.locator("[data-validation-error]").count() and page.locator("#full_name").count():
-        raise PlaceError("Sawa9ly form validation error (nothing was ordered)")
+        raise PlaceError("Sawa9ly form validation error: " + (form_errors(page) or "unknown") + " (nothing was ordered)")
     left_cart = "/panier" not in page.url
     ok = bool(OK_RX.search(text)) or left_cart
     ref = re.search(r"(?:#|n[°o]\s*|num[eé]ro\s*|order\s*(?:id|number|no)?\s*[:#]?\s*)(\d{3,})", text, re.I)
