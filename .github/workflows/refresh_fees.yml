@@ -27,6 +27,7 @@ jobs:
             shop/products.json
             shop/config.json
             shop/fees.json
+            shop/communes.json
           sparse-checkout-cone-mode: false
           filter: blob:none            # do not download the 2,200 product photos
       - uses: actions/setup-python@v5
@@ -53,6 +54,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add shop/fees.json
+          [ -f shop/communes.json ] && git add shop/communes.json || true
           if ! git diff --staged --quiet; then
             git commit -m "Update delivery fees"
             git pull --rebase origin main
