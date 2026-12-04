@@ -21,6 +21,7 @@ No customer data is ever printed to the logs or saved to artifacts.
 """
 import os
 import re
+from urllib.parse import urlparse
 import sys
 import json
 import math
@@ -144,6 +145,21 @@ def local_phone(p):
     if len(d) == 9:
         d = "0" + d
     return d
+
+
+def order_ref_near(body, phone, name):
+    """Sawa9ly order list: the reference (e.g. #SW885732) sits at the top of each order card, above the customer's phone."""
+    flat = re.sub(r"[\u200e\u200f\u202a-\u202e]", "", body)
+    refs = [(m.start(), m.group(1)) for m in re.finditer(r"#\s*([A-Z]{1,3}\d{4,}|\d{4,})", flat)]
+    refs += [(m.start(), m.group(1)) for m in re.finditer(r"([A-Z]{2}\d{4,})\s*#", flat)]
+    refs.sort()
+    pos = flat.find(phone) if phone else -1
+    if pos < 0 and name:
+        pos = flat.lower().find(name.lower())
+    if pos < 0 or not refs:
+        return None
+    before = [r for p, r in refs if p <= pos]
+    return before[-1] if before else refs[0][1]
 
 
 def form_errors(page):
@@ -373,16 +389,47 @@ def place_one(page, items, cust, log):
         page.wait_for_load_state("networkidle", timeout=20000)
     except Exception:
         pass
-    page.wait_for_timeout(1500)
-    text = page.inner_text("body")
+    page.wait_for_timeout(2500)
     if page.locator("[data-validation-error]").count() and page.locator("#full_name").count():
         raise PlaceError("Sawa9ly form validation error: " + (form_errors(page) or "unknown") + " (nothing was ordered)")
-    left_cart = "/panier" not in page.url
-    ok = bool(OK_RX.search(text)) or left_cart
-    ref = re.search(r"(?:#|n[°o]\s*|num[eé]ro\s*|order\s*(?:id|number|no)?\s*[:#]?\s*)(\d{3,})", text, re.I)
+
+    def redact(t):
+        for v in (cust.get("name"), cust.get("phone"), local_phone(cust.get("phone")), cust.get("address"), cust.get("note")):
+            if v and len(str(v)) > 2:
+                t = re.sub(re.escape(str(v)), "#", t, flags=re.I)
+        return re.sub(r"\d{6,}", "#", t)
+
+    text = page.inner_text("body")
+    ok = bool(OK_RX.search(text)) or "/panier" not in page.url
+    ref = re.search(r"(?:#|n[\u00b0o]\s*|num[e\u00e9]ro\s*|order\s*(?:id|number|no)?\s*[:#]?\s*)([A-Z]{0,3}\d{4,})", text, re.I)
+    ref = ref.group(1) if ref else None
+    how = "page"
+    after_path = urlparse(page.url).path
+    after_text = redact(re.sub(chr(10), " | ", text))[:260]
     if not ok:
-        raise PlaceError("submitted but success page not recognised - CHECK ON SAWA9LY BEFORE RETRYING", submitted=True)
-    return ref.group(1) if ref else "ok"
+        # 1) the cart is consumed by a successful order
+        try:
+            page.goto(f"{BASE}/panier", wait_until="networkidle")
+            if not re.search(r"removeFromCart\(\d+\)", page.content()):
+                ok, how = True, "cart-empty"
+        except Exception:
+            pass
+    if not ok or not ref:
+        # 2) look for the order on Sawa9ly's own order list (matched by the customer's phone or name)
+        try:
+            page.goto(f"{BASE}/orders", wait_until="networkidle")
+            body = page.inner_text("body")
+            low = re.sub(r"\s+", " ", body).lower()
+            ph = local_phone(cust.get("phone"))
+            hit = (ph and ph in re.sub(r"[\s.\-]", "", body)) or (cust.get("name") and cust["name"].lower() in low)
+            if hit:
+                ok, how = True, "orders-list"
+                ref = ref or order_ref_near(body, ph, cust.get("name"))
+        except Exception:
+            pass
+    if not ok:
+        raise PlaceError(f"submitted but success not recognised at {after_path}: {after_text} - CHECK ON SAWA9LY BEFORE RETRYING", submitted=True)
+    return ref or f"ok ({how})"
 
 
 # ------------------------------------------------------------ dry run
