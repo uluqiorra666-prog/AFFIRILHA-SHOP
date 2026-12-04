@@ -278,6 +278,8 @@ footer .graf{font-size:1.6rem;display:block;margin-bottom:8px}
     <div class="sum big"><span data-i="total"></span><b class="price" id="total"></b></div>
     <div class="two"><input id="cname" data-ph="name" autocomplete="name"><input id="cphone" data-ph="phone" inputmode="tel" autocomplete="tel"></div>
     <select id="cwil"></select>
+    <select id="ccom" hidden></select>
+    <input id="ccomt" data-ph="commune" hidden>
     <input id="caddr" data-ph="address" autocomplete="street-address">
     <input id="cnote" data-ph="note">
     <div class="err" id="err"></div>
@@ -305,8 +307,8 @@ faq:"FAQ",q1:"How long does delivery take?",a1:"Usually 2–6 working days depen
 contact:"Need help?",contact_d:"Message us on WhatsApp for questions, bulk orders or custom requests.",chat:"Chat on WhatsApp",foot:"Prices in DZD · Orders confirmed by phone",
 add:"Add to cart",sold:"Sold out",order:"Order this now",share:"Share",copied:"Link copied",related:"You may also like",newt:"NEW",
 cart_title:"YOUR CART",empty:"Your cart is empty.",coupon:"Coupon code",apply:"Apply",subtotal:"Subtotal",discount:"Discount",delivery:"Delivery",free:"Free",total:"Total",
-name:"Full name",phone:"Phone (05/06/07...)",wilaya:"Wilaya",address:"Address / commune",note:"Note (optional)",checkout:"Place order",
-e_name:"Please enter your name.",e_phone:"Enter a valid Algerian phone number.",e_wil:"Choose your wilaya.",e_addr:"Enter your address.",bad_cp:"Invalid coupon",ok_cp:"Coupon applied",nowa:"WhatsApp number not set yet (edit shop/config.json).",sell:"🏪 Sell with us — open your store",all_stores:"All stores",page:"Product page",done_t:"Order received!",done_d:"We will call or message you to confirm your order and the delivery time.",done_wa:"Hello, about my order",close:"Close",order_fail:"Connection problem. Your order was not sent, please try again in a moment.",nocat:"Catalog not synced yet."},
+name:"Full name",phone:"Phone (05/06/07...)",wilaya:"Wilaya",commune:"Commune",select_com:"Choose your commune",address:"Street address",note:"Note (optional)",checkout:"Place order",
+e_name:"Please enter your name.",e_phone:"Enter a valid Algerian phone number.",e_wil:"Choose your wilaya.",e_com:"Choose your commune.",e_addr:"Enter your address.",bad_cp:"Invalid coupon",ok_cp:"Coupon applied",nowa:"WhatsApp number not set yet (edit shop/config.json).",sell:"🏪 Sell with us — open your store",all_stores:"All stores",page:"Product page",done_t:"Order received!",done_d:"We will call or message you to confirm your order and the delivery time.",done_wa:"Hello, about my order",close:"Close",order_fail:"Connection problem. Your order was not sent, please try again in a moment.",nocat:"Catalog not synced yet."},
 fr:{nav_shop:"Boutique",nav_how:"Comment ça marche",nav_faq:"FAQ",nav_contact:"Contact",search:"Rechercher...",cart:"Panier",
 tagline:"Style street. Gadgets malins. Livré partout en Algérie.",hero_cta:"Acheter",hero_cta2:"Comment ça marche",
 b1:"Livraison 58 wilayas",b2:"Paiement à la livraison",b3:"Commandez en ligne en 1 minute",hot:"Coups de cœur",cats:"Catégories",shop_all:"Tous les produits",
@@ -317,8 +319,8 @@ faq:"FAQ",q1:"Quel est le délai de livraison ?",a1:"En général 2 à 6 jours o
 contact:"Besoin d'aide ?",contact_d:"Écrivez-nous sur WhatsApp pour toute question ou commande en gros.",chat:"Discuter sur WhatsApp",foot:"Prix en DZD · Commandes confirmées par téléphone",
 add:"Ajouter au panier",sold:"Épuisé",order:"Commander maintenant",share:"Partager",copied:"Lien copié",related:"Vous aimerez aussi",newt:"NEW",
 cart_title:"VOTRE PANIER",empty:"Votre panier est vide.",coupon:"Code promo",apply:"Appliquer",subtotal:"Sous-total",discount:"Remise",delivery:"Livraison",free:"Gratuite",total:"Total",
-name:"Nom complet",phone:"Téléphone (05/06/07...)",wilaya:"Wilaya",address:"Adresse / commune",note:"Note (optionnel)",checkout:"Valider la commande",
-e_name:"Entrez votre nom.",e_phone:"Numéro algérien invalide.",e_wil:"Choisissez votre wilaya.",e_addr:"Entrez votre adresse.",bad_cp:"Code invalide",ok_cp:"Code appliqué",nowa:"Numéro WhatsApp non défini (shop/config.json).",sell:"🏪 Vendez avec nous — ouvrez votre boutique",all_stores:"Toutes les boutiques",page:"Page produit",done_t:"Commande reçue !",done_d:"Nous vous appellerons ou écrirons pour confirmer la commande et la livraison.",done_wa:"Bonjour, à propos de ma commande",close:"Fermer",order_fail:"Problème de connexion. Votre commande n'a pas été envoyée, réessayez dans un instant.",nocat:"Catalogue pas encore synchronisé."},
+name:"Nom complet",phone:"Téléphone (05/06/07...)",wilaya:"Wilaya",commune:"Commune",select_com:"Choisissez votre commune",address:"Adresse (rue, quartier)",note:"Note (optionnel)",checkout:"Valider la commande",
+e_name:"Entrez votre nom.",e_phone:"Numéro algérien invalide.",e_wil:"Choisissez votre wilaya.",e_com:"Choisissez votre commune.",e_addr:"Entrez votre adresse.",bad_cp:"Code invalide",ok_cp:"Code appliqué",nowa:"Numéro WhatsApp non défini (shop/config.json).",sell:"🏪 Vendez avec nous — ouvrez votre boutique",all_stores:"Toutes les boutiques",page:"Page produit",done_t:"Commande reçue !",done_d:"Nous vous appellerons ou écrirons pour confirmer la commande et la livraison.",done_wa:"Bonjour, à propos de ma commande",close:"Fermer",order_fail:"Problème de connexion. Votre commande n'a pas été envoyée, réessayez dans un instant.",nocat:"Catalogue pas encore synchronisé."},
 ar:{nav_shop:"المتجر",nav_how:"كيف تطلب",nav_faq:"أسئلة شائعة",nav_contact:"اتصل بنا",search:"ابحث عن منتج...",cart:"السلة",
 tagline:"ستايل ستريت. أجهزة ذكية. توصيل لكل الجزائر.",hero_cta:"تسوّق الآن",hero_cta2:"كيف تطلب",
 b1:"توصيل لـ 58 ولاية",b2:"الدفع عند الاستلام",b3:"اطلب أونلاين في دقيقة",hot:"الأكثر طلباً",cats:"الأصناف",shop_all:"كل المنتجات",
@@ -329,8 +331,8 @@ faq:"أسئلة شائعة",q1:"كم تستغرق مدة التوصيل؟",a1:"�
 contact:"تحتاج مساعدة؟",contact_d:"راسلنا على واتساب لأي سؤال أو طلب بالجملة.",chat:"تحدث معنا على واتساب",foot:"الأسعار بالدينار · تأكيد الطلبات عبر الهاتف",
 add:"أضف إلى السلة",sold:"نفد المخزون",order:"اطلب هذا الآن",share:"مشاركة",copied:"تم نسخ الرابط",related:"قد يعجبك أيضاً",newt:"جديد",
 cart_title:"سلّتك",empty:"السلة فارغة.",coupon:"كود الخصم",apply:"تطبيق",subtotal:"المجموع الفرعي",discount:"الخصم",delivery:"التوصيل",free:"مجاني",total:"الإجمالي",
-name:"الاسم الكامل",phone:"الهاتف (05/06/07...)",wilaya:"الولاية",address:"العنوان / البلدية",note:"ملاحظة (اختياري)",checkout:"تأكيد الطلب",
-e_name:"أدخل اسمك.",e_phone:"أدخل رقم هاتف جزائري صحيح.",e_wil:"اختر ولايتك.",e_addr:"أدخل عنوانك.",bad_cp:"كود غير صالح",ok_cp:"تم تطبيق الخصم",nowa:"رقم واتساب غير مضبوط بعد (shop/config.json).",sell:"🏪 بع معنا — افتح متجرك",all_stores:"كل المتاجر",page:"صفحة المنتج",done_t:"تم استلام طلبك!",done_d:"سنتصل بك أو نراسلك لتأكيد الطلب وموعد التوصيل.",done_wa:"مرحباً، بخصوص طلبي",close:"إغلاق",order_fail:"مشكلة في الاتصال. لم يُرسل طلبك، حاول مرة أخرى بعد لحظات.",nocat:"لم تتم مزامنة الكتالوج بعد."}
+name:"الاسم الكامل",phone:"الهاتف (05/06/07...)",wilaya:"الولاية",commune:"البلدية",select_com:"اختر بلديتك",address:"العنوان (الشارع، الحي)",note:"ملاحظة (اختياري)",checkout:"تأكيد الطلب",
+e_name:"أدخل اسمك.",e_phone:"أدخل رقم هاتف جزائري صحيح.",e_wil:"اختر ولايتك.",e_com:"اختر بلديتك.",e_addr:"أدخل عنوانك.",bad_cp:"كود غير صالح",ok_cp:"تم تطبيق الخصم",nowa:"رقم واتساب غير مضبوط بعد (shop/config.json).",sell:"🏪 بع معنا — افتح متجرك",all_stores:"كل المتاجر",page:"صفحة المنتج",done_t:"تم استلام طلبك!",done_d:"سنتصل بك أو نراسلك لتأكيد الطلب وموعد التوصيل.",done_wa:"مرحباً، بخصوص طلبي",close:"إغلاق",order_fail:"مشكلة في الاتصال. لم يُرسل طلبك، حاول مرة أخرى بعد لحظات.",nocat:"لم تتم مزامنة الكتالوج بعد."}
 };
 
 let CFG={store_name:"AFFIRILHA",tagline:"",announcement:"",whatsapp:"",markup_percent:0,markup_flat:0,round_to:50,delivery_fee:600,free_shipping_over:0,delivery_fees:{},coupons:[],socials:{},pixel:{}};
@@ -379,9 +381,14 @@ function initPixels(){
 }
 const toast=m=>{const e=$("#toast");e.textContent=m;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2200)};
 
+let COMMUNES={};
+function drawCommunes(keep){const w=$("#cwil").value,L=(COMMUNES[w]||[]),s=$("#ccom"),tx=$("#ccomt");
+  if(!w){s.hidden=true;tx.hidden=true;return}
+  if(L.length){tx.hidden=true;s.hidden=false;s.innerHTML=`<option value="">${t("select_com")}</option>`+L.map(c=>`<option>${c.replace(/</g,"&lt;")}</option>`).join("");if(keep&&L.includes(keep))s.value=keep}
+  else{s.hidden=true;tx.hidden=false;tx.placeholder=t("commune");if(keep)tx.value=keep}}
 async function jget(u,d){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw 0;return await r.json()}catch(e){return d}}
 async function load(){
-  CFG=Object.assign(CFG,await jget("./shop/config.json",{}));{const FJ=await jget("./shop/fees.json",{});if(FJ.fees)CFG.delivery_fees=Object.assign({},CFG.delivery_fees,FJ.fees)}
+  CFG=Object.assign(CFG,await jget("./shop/config.json",{}));{const FJ=await jget("./shop/fees.json",{});if(FJ.fees)CFG.delivery_fees=Object.assign({},CFG.delivery_fees,FJ.fees)}COMMUNES=(await jget("./shop/communes.json",{})).communes||{};
   OV=await jget("./shop/overrides.json",{});
   PRODUCTS=await jget("./shop/products.json",[]);
   if(CFG.supabase&&CFG.supabase.url&&CFG.supabase.anon_key){
@@ -399,7 +406,7 @@ async function load(){
   const s=CFG.socials||{};$("#soc").innerHTML=[["instagram","Instagram"],["facebook","Facebook"],["tiktok","TikTok"],["telegram","Telegram"]].filter(x=>s[x[0]]).map(x=>`<a href="${esc(s[x[0]])}" target="_blank" rel="noopener">${x[1]}</a>`).join("");
   const mq=["NEW DROPS","FAST DELIVERY","ALL ALGERIA","STREET STYLE","COD AVAILABLE",CFG.store_name].map(w=>`<span>${esc(w)}</span><span>✦</span>`).join("");$("#mq").innerHTML=mq.repeat(4);
   initPixels();
-  const c=LS.get("aff_cust","");try{const o=JSON.parse(c||"{}");$("#cname").value=o.n||"";$("#cphone").value=o.p||"";$("#caddr").value=o.a||"";setTimeout(()=>{if(o.w)$("#cwil").value=o.w;drawCart()},0)}catch(e){}
+  const c=LS.get("aff_cust","");try{const o=JSON.parse(c||"{}");$("#cname").value=o.n||"";$("#cphone").value=o.p||"";$("#caddr").value=o.a||"";setTimeout(()=>{if(o.w)$("#cwil").value=o.w;drawCommunes(o.c);drawCart()},0)}catch(e){}
   applyLang();
   if(!PRODUCTS.length)$("#grid").innerHTML=`<div class="empty">${t("nocat")}</div>`;
   const pid=new URLSearchParams(location.search).get("p");if(pid)openProduct(pid);
@@ -490,13 +497,15 @@ function checkout(){
   if(n.length<3)return err("e_name");
   if(!/^(0|\+213|213)?[567]\d{8}$/.test(p))return err("e_phone");
   if(!w)return err("e_wil");
+  const com=($("#ccom").hidden?$("#ccomt").value:$("#ccom").value).trim();
+  if(com.length<2)return err("e_com");
   if(a.length<3)return err("e_addr");
   $("#err").textContent="";
-  LS.set("aff_cust",JSON.stringify({n,p:$("#cphone").value,w,a}));
+  LS.set("aff_cust",JSON.stringify({n,p:$("#cphone").value,w,a,c:com}));
   const tot=totals();
   const lines=ids.map(id=>{const pr=PRODUCTS.find(x=>x.id==id);return `• ${titleOf(pr)} ×${cart[id]} — ${fmt((priceOf(pr)||0)*cart[id])}`});
   track("InitiateCheckout",{value:tot.total,currency:"DZD"});
-  const cust={n,p:$("#cphone").value,wn:$("#cwil").selectedOptions[0].textContent,a,note};
+  const cust={n,p:$("#cphone").value,wn:$("#cwil").selectedOptions[0].textContent+" | "+com,a,note};
   if(SB.ok)submitOrder(ids,tot,cust,lines);else{$("#err").textContent=t("order_fail")}
 }
 async function submitOrder(ids,tot,cust,lines){
@@ -539,7 +548,7 @@ $("#lang").addEventListener("click",e=>{const b=e.target.closest("button");if(b)
 $("#openCart").onclick=()=>{$("#drawer").classList.add("show");$("#cv").classList.add("show");drawCart()};
 const closeCart=()=>{$("#drawer").classList.remove("show");$("#cv").classList.remove("show")};
 $("#closeCart").onclick=closeCart;$("#cv").onclick=closeCart;
-$("#cwil").addEventListener("change",drawCart);
+$("#cwil").addEventListener("change",()=>{drawCommunes();drawCart()});
 $("#applyCp").onclick=()=>{const c=$("#coupon").value.trim().toUpperCase();const f=(CFG.coupons||[]).find(k=>String(k.code).toUpperCase()===c);
   if(f){coupon={code:f.code,percent:+f.percent||0};toast(t("ok_cp"))}else{coupon=null;toast(t("bad_cp"))}drawCart()};
 $("#checkout").onclick=checkout;
