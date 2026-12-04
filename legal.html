@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFFIRILHA – Legal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0c;--panel:#141414;--line:#262626;--text:#f4f4f4;--muted:#9a9a9a;--orange:#ff8a00;--yellow:#ffe600;--pink:#ff1fd1}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Rubik,system-ui,sans-serif;line-height:1.7;padding:0 16px 60px}
+.wrap{max-width:760px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);margin-bottom:22px}
+header a{color:var(--yellow);text-decoration:none}.graf{font-family:Bungee,cursive;background:linear-gradient(90deg,var(--orange),var(--pink));-webkit-background-clip:text;color:transparent;font-size:1.4rem}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+button{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 14px;border-radius:999px;font:inherit;cursor:pointer}
+button.on{border-color:var(--yellow);color:var(--yellow)}
+h2{margin:24px 0 8px;color:var(--yellow);font-size:1.15rem}p,li{color:#d8d8d8;margin-bottom:8px}ul{padding-inline-start:20px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;font-size:.92rem}
+.note{color:var(--muted);font-size:.85rem;margin-top:30px}
+[hidden]{display:none!important}
+</style></head><body><div class="wrap">
+<header><span class="graf">AFFIRILHA</span><a href="./">← Shop / المتجر</a></header>
+<div class="tabs" id="lang"><button data-l="fr" class="on">Français</button><button data-l="ar">العربية</button></div>
+<div class="tabs" id="tabs"></div>
+<div class="box" id="seller"></div>
+<div id="body"></div>
+<p class="note" id="note"></p>
+<script>
+const T={
+fr:{seller:"Vendeur",tabs:{cgv:"Conditions de vente",priv:"Confidentialité",ret:"Retours & livraison"},
+note:"Dernière mise à jour : décembre 2026.",
+cgv:`<h2>1. Objet</h2><p>Ces conditions régissent les commandes passées sur ce site. En commandant, vous les acceptez.</p>
+<h2>2. Commande</h2><p>Vous remplissez le formulaire (nom, téléphone, wilaya, commune, adresse). Vous êtes responsable de l'exactitude de ces informations. Votre commande est enregistrée dès l'envoi du formulaire ; elle peut être confirmée par téléphone avant l'expédition.</p>
+<h2>3. Prix</h2><p>Les prix sont affichés en dinars algériens (DZD). Les frais de livraison dépendent de la wilaya et sont affichés avant la validation. Le prix total à payer à la livraison = produits + livraison − réduction éventuelle.</p>
+<h2>4. Paiement</h2><p>Paiement à la livraison, en espèces, au livreur. Aucun paiement en ligne n'est demandé.</p>
+<h2>5. Disponibilité</h2><p>Les produits dépendent de la disponibilité chez nos fournisseurs. Si un produit n'est plus disponible, nous vous contactons et la commande peut être annulée sans frais.</p>
+<h2>6. Refus & annulation</h2><p>Vous pouvez annuler votre commande avant son expédition en nous contactant. Les commandes injoignables ou refusées à répétition peuvent être bloquées pour les commandes futures.</p>`,
+priv:`<h2>Données collectées</h2><p>Pour traiter une commande : nom, numéro de téléphone, wilaya, commune, adresse et note éventuelle. Si vous créez un compte : adresse e-mail et historique de vos commandes.</p>
+<h2>Utilisation</h2><ul><li>Préparer, confirmer et livrer votre commande.</li><li>Transmettre à nos fournisseurs et au service de livraison uniquement les informations nécessaires à la livraison.</li><li>Vous contacter au sujet de votre commande.</li></ul>
+<h2>Ce que nous ne faisons pas</h2><p>Nous ne vendons pas vos données et ne les utilisons pas pour d'autres buts sans votre accord.</p>
+<h2>Conservation & sécurité</h2><p>Vos données sont stockées chez notre hébergeur de base de données et accessibles uniquement par le propriétaire du site et, pour la partie livraison, par les prestataires concernés. Nous les conservons le temps nécessaire au suivi des commandes et obligations légales.</p>
+<h2>Vos droits</h2><p>Vous pouvez demander l'accès, la correction ou la suppression de vos données en nous contactant (coordonnées ci-dessus), conformément à la loi algérienne n° 18-07 relative à la protection des personnes physiques dans le traitement des données à caractère personnel.</p>
+<h2>Cookies & publicité</h2><p>Le site peut utiliser des outils de mesure publicitaire (par ex. pixel Meta/TikTok) pour mesurer les commandes.</p>`,
+ret:`<h2>Délais de livraison</h2><p>La livraison est assurée dans les 58 wilayas. Les délais varient selon la destination ; nous vous informons par téléphone.</p>
+<h2>Vérification à la réception</h2><p>Vous pouvez vérifier le colis en présence du livreur avant de payer. Si le produit est endommagé ou ne correspond pas à la commande, refusez-le et contactez-nous.</p>
+<h2>Retours</h2><p>Contactez-nous dans les 48 heures après réception avec des photos si le produit est défectueux ou erroné. Après vérification, nous proposons un échange ou un remboursement. Les produits utilisés ou endommagés par le client ne sont pas repris.</p>
+<h2>Frais de retour</h2><p>Pris en charge par nous en cas d'erreur de notre part ou de produit défectueux ; sinon à la charge du client.</p>`},
+ar:{seller:"البائع",tabs:{cgv:"شروط البيع",priv:"الخصوصية",ret:"التوصيل والإرجاع"},
+note:"آخر تحديث: ديسمبر 2026.",
+cgv:`<h2>1. الموضوع</h2><p>تنظم هذه الشروط الطلبات المقدمة عبر هذا الموقع، وبإتمام الطلب فأنت توافق عليها.</p>
+<h2>2. الطلب</h2><p>تملأ الاستمارة (الاسم، الهاتف، الولاية، البلدية، العنوان) وتتحمل مسؤولية صحة المعلومات. يُسجَّل طلبك فور الإرسال وقد نتصل بك لتأكيده قبل الشحن.</p>
+<h2>3. الأسعار</h2><p>الأسعار بالدينار الجزائري. يختلف سعر التوصيل حسب الولاية ويظهر قبل التأكيد. المبلغ المطلوب عند الاستلام = المنتجات + التوصيل − التخفيض إن وجد.</p>
+<h2>4. الدفع</h2><p>الدفع نقدًا عند الاستلام للموزّع. لا نطلب أي دفع إلكتروني.</p>
+<h2>5. التوفر</h2><p>تعتمد المنتجات على توفرها لدى مورّدينا. إذا لم يعد المنتج متوفرًا نتصل بك ويمكن إلغاء الطلب دون أي رسوم.</p>
+<h2>6. الرفض والإلغاء</h2><p>يمكنك إلغاء طلبك قبل شحنه بالاتصال بنا. قد تُمنع الطلبات المستقبلية لمن يرفض الاستلام أو لا يرد على الهاتف بشكل متكرر.</p>`,
+priv:`<h2>البيانات التي نجمعها</h2><p>لمعالجة الطلب: الاسم، رقم الهاتف، الولاية، البلدية، العنوان وملاحظة اختيارية. عند إنشاء حساب: البريد الإلكتروني وسجل طلباتك.</p>
+<h2>الاستعمال</h2><ul><li>تحضير طلبك وتأكيده وتوصيله.</li><li>نشارك مع المورّدين وشركة التوصيل المعلومات اللازمة للتوصيل فقط.</li><li>التواصل معك بخصوص طلبك.</li></ul>
+<h2>ما لا نفعله</h2><p>لا نبيع بياناتك ولا نستعملها لغرض آخر دون موافقتك.</p>
+<h2>الحفظ والأمان</h2><p>تُخزَّن بياناتك لدى مزوّد قاعدة البيانات ولا يطّلع عليها إلا مالك الموقع، وفيما يخص التوصيل الجهات المعنية فقط. نحتفظ بها المدة اللازمة لمتابعة الطلبات والالتزامات القانونية.</p>
+<h2>حقوقك</h2><p>يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها بالاتصال بنا، وفق القانون الجزائري رقم 18-07 المتعلق بحماية الأشخاص الطبيعيين في مجال معالجة المعطيات ذات الطابع الشخصي.</p>
+<h2>الكوكيز والإعلانات</h2><p>قد يستعمل الموقع أدوات قياس إعلانية (مثل بيكسل ميتا/تيك توك) لقياس الطلبات.</p>`,
+ret:`<h2>مدة التوصيل</h2><p>نوصّل إلى 58 ولاية. تختلف المدة حسب الوجهة وسنخبرك هاتفيًا.</p>
+<h2>الفحص عند الاستلام</h2><p>يمكنك فحص الطرد أمام الموزّع قبل الدفع. إذا كان المنتج تالفًا أو لا يطابق الطلب فارفضه واتصل بنا.</p>
+<h2>الإرجاع</h2><p>اتصل بنا خلال 48 ساعة من الاستلام مع صور إذا كان المنتج معيبًا أو خاطئًا. بعد التحقق نقترح استبدالًا أو استرجاع المبلغ. لا تُقبل المنتجات المستعملة أو التي تضررت بسبب الزبون.</p>
+<h2>مصاريف الإرجاع</h2><p>علينا في حال خطئنا أو عيب المنتج، وإلا فعلى الزبون.</p>`}};
+let lang=(navigator.language||"").startsWith("ar")?"ar":"fr",tab=(location.hash||"#cgv").slice(1);if(!["cgv","priv","ret"].includes(tab))tab="cgv";
+let L={business_name:"",address:"",phone:"",email:"",rc:"",nif:""};
+function draw(){const t=T[lang];document.documentElement.lang=lang;document.body.dir=lang=="ar"?"rtl":"ltr";
+ document.querySelectorAll("#lang button").forEach(b=>b.classList.toggle("on",b.dataset.l==lang));
+ document.getElementById("tabs").innerHTML=Object.keys(t.tabs).map(k=>`<button data-t="${k}" class="${k==tab?"on":""}">${t.tabs[k]}</button>`).join("");
+ const f=(v)=>v||"…";document.getElementById("seller").innerHTML=`<b>${t.seller}</b><br>${f(L.business_name)} · ${f(L.address)}<br>${f(L.phone)} · ${f(L.email)}<br>RC: ${f(L.rc)} · NIF: ${f(L.nif)}`;
+ document.getElementById("body").innerHTML=t[tab];document.getElementById("note").textContent=t.note}
+document.getElementById("lang").onclick=e=>{if(e.target.dataset.l){lang=e.target.dataset.l;draw()}};
+document.getElementById("tabs").onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;history.replaceState(0,"","#"+tab);draw()}};
+fetch("shop/config.json?"+Date.now()).then(r=>r.json()).then(c=>{L={...L,...(c.legal||{})};if(!L.business_name)L.business_name=c.store_name||"AFFIRILHA";if(!L.phone)L.phone=c.whatsapp?"+"+String(c.whatsapp).replace(/\D/g,""):"";draw()}).catch(draw);
+draw();
+</script></div></body></html>
