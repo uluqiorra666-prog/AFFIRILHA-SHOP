@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /supplier.html
-Sitemap: https://uluqiorra666-prog.github.io/sawa9ly-shop/sitemap.xml
+Sitemap: https://uluqiorra666-prog.github.io/AFFIRILHA-SHOP/sitemap.xml
