@@ -241,6 +241,9 @@ def shot(page, name, log):
 
 
 def login(page, log):
+    if not EMAIL or not PASSWORD:
+        raise PlaceError("Sawa9ly login failed: SAWA9LY_EMAIL / SAWA9LY_PASSWORD secrets are empty or missing in this repo", final=True)
+    why = ""
     for attempt in range(1, 4):  # retry: another bot or a session reset can kick us out
         try:
             page.goto(f"{BASE}/login", wait_until="domcontentloaded")
@@ -250,10 +253,11 @@ def login(page, log):
             page.wait_for_load_state("networkidle", timeout=20000)
             if "/login" not in page.url:
                 break
-        except Exception:
-            pass
+            why = "still on the login page (wrong email/password, or Sawa9ly asked for a check)"
+        except Exception as e:
+            why = type(e).__name__ + " at " + urlparse(page.url).path
         if attempt == 3:
-            raise PlaceError("Sawa9ly login failed")
+            raise PlaceError("Sawa9ly login failed: " + why)
         page.wait_for_timeout(5000 * attempt)
     shot(page, "01_logged_in", log)
 
@@ -538,6 +542,21 @@ def fees_main():
     print(f"fees saved: {len(merged)} wilayas, {len(changed)} changed", dict(list(changed.items())[:10]))
 
 
+ALERTS = []
+
+
+def notify(lines):
+    """Optional phone push through ntfy.sh (free app, no account). Set the NTFY_TOPIC secret to turn it on."""
+    topic = os.environ.get("NTFY_TOPIC", "").strip()
+    if not topic or not lines:
+        return
+    try:
+        requests.post("https://ntfy.sh/" + topic, data="\n".join(lines)[:900].encode("utf-8"),
+                      headers={"Title": "AFFIRILHA: order needs you", "Priority": "high", "Tags": "warning"}, timeout=15)
+    except Exception:
+        pass
+
+
 def main():
     if os.environ.get("FEES") == "1":
         fees_main()
@@ -601,6 +620,7 @@ def main():
             if problem:
                 sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": "failed", "error": problem, "updated_at": now()})
                 print(f"order #{oid}: rejected ({problem})")
+                ALERTS.append(f"Order #{oid} NEEDS REVIEW: {problem}")
                 continue
             try:
                 if not logged_in:
@@ -622,12 +642,19 @@ def main():
                     st = "failed" if att >= MAX_ATTEMPTS else "pending"
                     sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": st, "attempts": att, "error": str(e)[:300], "updated_at": now()})
                 print(f"order #{oid}: {'FAILED' if (e.submitted or e.final) else 'retry later'} - {e}")
+                if e.submitted or e.final or (not e.submitted and not e.final and att >= MAX_ATTEMPTS):
+                    ALERTS.append(f"Order #{oid} FAILED: {str(e)[:150]}")
             except Exception as e:
                 sb("PATCH", f"order_items?id=in.({','.join(map(str, ids))})", {"fulfil_status": "failed", "error": ("unexpected: " + type(e).__name__)[:300], "updated_at": now()})
                 print(f"order #{oid}: unexpected error {type(e).__name__}")
+                ALERTS.append(f"Order #{oid} FAILED: unexpected {type(e).__name__}")
             handled += 1
             time.sleep(3)
         br.close()
+    if ALERTS:
+        notify(ALERTS)
+        print("\n".join(ALERTS))
+        sys.exit(1)  # turns the GitHub run red -> GitHub emails you and pushes to the GitHub phone app
 
 
 if __name__ == "__main__":
