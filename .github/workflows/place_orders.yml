@@ -55,6 +55,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           SAWA9LY_EMAIL: ${{ secrets.SAWA9LY_EMAIL }}
           SAWA9LY_PASSWORD: ${{ secrets.SAWA9LY_PASSWORD }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: python bot/place_orders.py
 
       # Only produced in dry-run (fake customer data, no real orders, no personal data).
