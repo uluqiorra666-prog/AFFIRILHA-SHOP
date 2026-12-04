@@ -178,11 +178,26 @@ def form_errors(page):
     return " | ".join(out)[:300]
 
 
+def match_commune(opts, wanted):
+    """Exact name first (ignoring case/accents/spaces); no fuzzy guessing - a wrong commune means a wrong delivery."""
+    def k(x):
+        x = unicodedata.normalize("NFKD", x or "").casefold()
+        x = "".join(ch for ch in x if not unicodedata.combining(ch))
+        return re.sub(r"[\s\-_'\u2019.]+", " ", x).strip()
+    w = k(wanted)
+    hits = [v for v, t in opts if k(t) == w]
+    return hits[0] if len(hits) == 1 else None
+
+
 def fill_form(page, cust, log):
     """Sawa9ly checkout (Filament form): #full_name #phone #adresse #wilaya_id #commune_id textarea(note)."""
     filled = set()
-    code = re.match(r"\s*(\d+)", cust["wilaya"]).group(1) if re.match(r"\s*(\d+)", cust["wilaya"]) else "0"
-    wname = re.sub(r"^\s*\d+\s*[-–:.]?\s*", "", cust["wilaya"])
+    wil_txt, _, commune = cust["wilaya"].partition("|")
+    commune = commune.strip()
+    if not commune:
+        raise PlaceError("NEEDS REVIEW: this order has no commune (nothing was ordered)", final=True)
+    code = re.match(r"\s*(\d+)", wil_txt).group(1) if re.match(r"\s*(\d+)", wil_txt) else "0"
+    wname = re.sub(r"^\s*\d+\s*[-–:.]?\s*", "", wil_txt).strip()
     for role, sel, val in (("name", "#full_name", cust["name"]), ("phone", "#phone", local_phone(cust["phone"])), ("address", "#adresse", cust["address"])):
         el = page.locator(sel).first
         if el.count():
@@ -196,13 +211,17 @@ def fill_form(page, cust, log):
         page.wait_for_timeout(2000)  # commune list reloads (Livewire)
     c = page.locator("#commune_id").first
     if c.count():
+        pick = None
         for _ in range(10):
-            opts = c.evaluate("e=>[...e.options].filter(o=>o.value).map(o=>o.value)")
+            opts = c.evaluate("e=>[...e.options].filter(o=>o.value).map(o=>[o.value,o.text.trim()])")
             if opts:
-                c.select_option(opts[0])
-                filled.add("commune")
+                pick = match_commune(opts, commune)
                 break
             page.wait_for_timeout(700)
+        if not pick:
+            raise PlaceError("NEEDS REVIEW: commune '%s' not found in Sawa9ly's list (nothing was ordered)" % commune[:40], final=True)
+        c.select_option(pick)
+        filled.add("commune")
         page.wait_for_timeout(1500)
     n = page.locator("textarea").first
     if n.count() and cust.get("note"):
@@ -442,6 +461,7 @@ def scan_fees(page, log):
     w = page.locator("#wilaya_id").first
     opts = w.evaluate("e=>[...e.options].filter(o=>o.value).map(o=>[o.value,o.text.trim()])")
     fees = {}
+    communes = {}
     for val, text in opts:
         code = re.match(r"\s*(\d+)", text)
         if not code:
@@ -451,9 +471,10 @@ def scan_fees(page, log):
             page.wait_for_timeout(1500)
             c = page.locator("#commune_id").first
             for _ in range(8):
-                co = c.evaluate("e=>[...e.options].filter(o=>o.value).map(o=>o.value)")
+                co = c.evaluate("e=>[...e.options].filter(o=>o.value).map(o=>[o.value,o.text.trim()])")
                 if co:
-                    c.select_option(co[0])
+                    communes[str(int(code.group(1)))] = [t for _, t in co]
+                    c.select_option(co[0][0])
                     break
                 page.wait_for_timeout(500)
             page.wait_for_timeout(1200)
@@ -461,6 +482,7 @@ def scan_fees(page, log):
         except Exception:
             fees[str(int(code.group(1)))] = None
     log["delivery_fees_home"] = fees
+    log["communes"] = communes
 
 
 def dry_run():
@@ -539,6 +561,15 @@ def fees_main():
     merged = {**old, **fees}  # a wilaya that returned nothing keeps its last known fee
     changed = {k: (old.get(k), v) for k, v in merged.items() if old.get(k) != v}
     path.write_text(json.dumps({"updated": now(), "fees": merged}, indent=1, ensure_ascii=False), encoding="utf-8")
+    cm = {k.zfill(2): v for k, v in (log.get("communes") or {}).items() if v}
+    cpath = ROOT / "shop" / "communes.json"
+    try:
+        oldc = json.loads(cpath.read_text(encoding="utf-8")).get("communes", {})
+    except Exception:
+        oldc = {}
+    if len(cm) >= 40:
+        cpath.write_text(json.dumps({"updated": now(), "communes": {**oldc, **cm}}, indent=0, ensure_ascii=False), encoding="utf-8")
+        print(f"communes saved: {len(cm)} wilayas")
     print(f"fees saved: {len(merged)} wilayas, {len(changed)} changed", dict(list(changed.items())[:10]))
 
 
