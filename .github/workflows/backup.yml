@@ -1,0 +1,42 @@
+name: Backup database
+
+# Every day: copies orders, customers, suppliers, settings to an ENCRYPTED file kept for 30 days
+# (Actions -> this run -> Artifacts). Also keeps your free Supabase project from going to sleep.
+
+on:
+  schedule:
+    - cron: "15 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: bot
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Export tables
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python bot/backup.py backup
+      - name: Encrypt (the repo is public, so the backup must never be readable by others)
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$BACKUP_PASSPHRASE" ]; then echo "Add the BACKUP_PASSPHRASE secret first"; exit 1; fi
+          tar czf - backup | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_PASSPHRASE -out backup.tgz.enc
+          rm -rf backup
+      - uses: actions/upload-artifact@v4
+        with:
+          name: affirilha-backup-${{ github.run_id }}
+          path: backup.tgz.enc
+          retention-days: 30
