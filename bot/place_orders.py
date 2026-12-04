@@ -605,9 +605,16 @@ def main():
     today = datetime.now(timezone.utc).strftime("%Y-%m-%dT00:00:00Z")
     done_today = len(sb("GET", f"order_items?source=eq.sawa9ly&fulfil_status=eq.placed&updated_at=gte.{today}&select=id"))
     room = max(0, cap - done_today)
-    pend = sb("GET", "order_items?source=eq.sawa9ly&fulfil_status=eq.pending&select=*,orders(*)&order=id.asc&limit=60")
+    need_confirm = settings.get("require_confirm") is not False  # default ON: only orders you called and confirmed
+    if need_confirm:
+        pend = sb("GET", "order_items?source=eq.sawa9ly&fulfil_status=eq.pending&select=*,orders!inner(*)&orders.confirm_status=eq.confirmed&order=id.asc&limit=60")
+        waiting = sb("GET", "order_items?source=eq.sawa9ly&fulfil_status=eq.pending&select=id,orders!inner(confirm_status)&orders.confirm_status=eq.unconfirmed&limit=200")
+        if waiting:
+            print(f"{len(waiting)} item(s) waiting for your phone confirmation in the dashboard")
+    else:
+        pend = sb("GET", "order_items?source=eq.sawa9ly&fulfil_status=eq.pending&select=*,orders(*)&order=id.asc&limit=60")
     if not pend:
-        print("no pending orders")
+        print("no confirmed pending orders")
         return
     catalog = {p["id"]: p for p in json.loads((ROOT / "shop" / "products.json").read_text(encoding="utf-8"))}
     groups = {}
