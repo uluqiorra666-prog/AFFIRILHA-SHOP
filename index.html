@@ -258,7 +258,7 @@ footer .graf{font-size:1.6rem;display:block;margin-bottom:8px}
 
 <footer>
   <span class="graf" id="fname">AFFIRILHA</span>
-  <span data-i="foot"></span> · © <span id="yr"></span><br><a href="supplier.html" style="color:var(--yellow);display:inline-block;margin-top:10px" data-i="sell"></a><br><span style="font-size:.8rem"><a href="legal.html#cgv" style="color:var(--muted)">Conditions · الشروط</a> · <a href="legal.html#priv" style="color:var(--muted)">Confidentialité · الخصوصية</a> · <a href="legal.html#ret" style="color:var(--muted)">Retours · الإرجاع</a></span>
+  <span data-i="foot"></span> · © <span id="yr"></span><br><a href="supplier.html" style="color:var(--yellow);display:inline-block;margin-top:10px" data-i="sell"></a><br><span style="font-size:.8rem"><a href="legal.html#cgv" style="color:var(--muted)">Conditions · الشروط</a> · <a href="legal.html#priv" style="color:var(--muted)">Confidentialité · الخصوصية</a> · <a href="legal.html#ret" style="color:var(--muted)">Retours · الإرجاع</a> · <a href="account.html" style="color:var(--muted)">Compte / Suivi · الحساب / التتبع</a></span>
 </footer>
 
 <a class="fab" id="fab" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
@@ -282,6 +282,7 @@ footer .graf{font-size:1.6rem;display:block;margin-bottom:8px}
     <input id="ccomt" data-ph="commune" hidden>
     <input id="caddr" data-ph="address" autocomplete="street-address">
     <input id="cnote" data-ph="note">
+<label class="chk" style="display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--muted);margin:8px 0"><input type="checkbox" id="cterms" style="width:auto"><span id="cterms_l"></span></label>
     <div class="err" id="err"></div>
     <button class="cta wa" id="checkout" data-i="checkout"></button>
   </div>
@@ -308,7 +309,7 @@ contact:"Need help?",contact_d:"Message us on WhatsApp for questions, bulk order
 add:"Add to cart",sold:"Sold out",order:"Order this now",share:"Share",copied:"Link copied",related:"You may also like",newt:"NEW",
 cart_title:"YOUR CART",empty:"Your cart is empty.",coupon:"Coupon code",apply:"Apply",subtotal:"Subtotal",discount:"Discount",delivery:"Delivery",free:"Free",total:"Total",
 name:"Full name",phone:"Phone (05/06/07...)",wilaya:"Wilaya",commune:"Commune",select_com:"Choose your commune",address:"Street address",note:"Note (optional)",checkout:"Place order",
-e_name:"Please enter your name.",e_phone:"Enter a valid Algerian phone number.",e_wil:"Choose your wilaya.",e_com:"Choose your commune.",e_addr:"Enter your address.",bad_cp:"Invalid coupon",ok_cp:"Coupon applied",nowa:"WhatsApp number not set yet (edit shop/config.json).",sell:"🏪 Sell with us — open your store",all_stores:"All stores",page:"Product page",done_t:"Order received!",done_d:"We will call or message you to confirm your order and the delivery time.",done_wa:"Hello, about my order",close:"Close",order_fail:"Connection problem. Your order was not sent, please try again in a moment.",nocat:"Catalog not synced yet."},
+e_name:"Please enter your name.",e_phone:"Enter a valid Algerian phone number.",e_wil:"Choose your wilaya.",e_com:"Choose your commune.",terms:"I accept the <a href=\"legal.html#cgv\" target=\"_blank\">terms of sale</a>",e_terms:"Please accept the terms.",e_addr:"Enter your address.",bad_cp:"Invalid coupon",ok_cp:"Coupon applied",nowa:"WhatsApp number not set yet (edit shop/config.json).",sell:"🏪 Sell with us — open your store",all_stores:"All stores",page:"Product page",done_t:"Order received!",done_d:"We will call or message you to confirm your order and the delivery time.",done_wa:"Hello, about my order",close:"Close",order_fail:"Connection problem. Your order was not sent, please try again in a moment.",nocat:"Catalog not synced yet."},
 fr:{nav_shop:"Boutique",nav_how:"Comment ça marche",nav_faq:"FAQ",nav_contact:"Contact",search:"Rechercher...",cart:"Panier",
 tagline:"Style street. Gadgets malins. Livré partout en Algérie.",hero_cta:"Acheter",hero_cta2:"Comment ça marche",
 b1:"Livraison 58 wilayas",b2:"Paiement à la livraison",b3:"Commandez en ligne en 1 minute",hot:"Coups de cœur",cats:"Catégories",shop_all:"Tous les produits",
@@ -320,7 +321,7 @@ contact:"Besoin d'aide ?",contact_d:"Écrivez-nous sur WhatsApp pour toute quest
 add:"Ajouter au panier",sold:"Épuisé",order:"Commander maintenant",share:"Partager",copied:"Lien copié",related:"Vous aimerez aussi",newt:"NEW",
 cart_title:"VOTRE PANIER",empty:"Votre panier est vide.",coupon:"Code promo",apply:"Appliquer",subtotal:"Sous-total",discount:"Remise",delivery:"Livraison",free:"Gratuite",total:"Total",
 name:"Nom complet",phone:"Téléphone (05/06/07...)",wilaya:"Wilaya",commune:"Commune",select_com:"Choisissez votre commune",address:"Adresse (rue, quartier)",note:"Note (optionnel)",checkout:"Valider la commande",
-e_name:"Entrez votre nom.",e_phone:"Numéro algérien invalide.",e_wil:"Choisissez votre wilaya.",e_com:"Choisissez votre commune.",e_addr:"Entrez votre adresse.",bad_cp:"Code invalide",ok_cp:"Code appliqué",nowa:"Numéro WhatsApp non défini (shop/config.json).",sell:"🏪 Vendez avec nous — ouvrez votre boutique",all_stores:"Toutes les boutiques",page:"Page produit",done_t:"Commande reçue !",done_d:"Nous vous appellerons ou écrirons pour confirmer la commande et la livraison.",done_wa:"Bonjour, à propos de ma commande",close:"Fermer",order_fail:"Problème de connexion. Votre commande n'a pas été envoyée, réessayez dans un instant.",nocat:"Catalogue pas encore synchronisé."},
+e_name:"Entrez votre nom.",e_phone:"Numéro algérien invalide.",e_wil:"Choisissez votre wilaya.",e_com:"Choisissez votre commune.",terms:"J'accepte les <a href=\"legal.html#cgv\" target=\"_blank\">conditions de vente</a>",e_terms:"Veuillez accepter les conditions.",e_addr:"Entrez votre adresse.",bad_cp:"Code invalide",ok_cp:"Code appliqué",nowa:"Numéro WhatsApp non défini (shop/config.json).",sell:"🏪 Vendez avec nous — ouvrez votre boutique",all_stores:"Toutes les boutiques",page:"Page produit",done_t:"Commande reçue !",done_d:"Nous vous appellerons ou écrirons pour confirmer la commande et la livraison.",done_wa:"Bonjour, à propos de ma commande",close:"Fermer",order_fail:"Problème de connexion. Votre commande n'a pas été envoyée, réessayez dans un instant.",nocat:"Catalogue pas encore synchronisé."},
 ar:{nav_shop:"المتجر",nav_how:"كيف تطلب",nav_faq:"أسئلة شائعة",nav_contact:"اتصل بنا",search:"ابحث عن منتج...",cart:"السلة",
 tagline:"ستايل ستريت. أجهزة ذكية. توصيل لكل الجزائر.",hero_cta:"تسوّق الآن",hero_cta2:"كيف تطلب",
 b1:"توصيل لـ 58 ولاية",b2:"الدفع عند الاستلام",b3:"اطلب أونلاين في دقيقة",hot:"الأكثر طلباً",cats:"الأصناف",shop_all:"كل المنتجات",
@@ -332,7 +333,7 @@ contact:"تحتاج مساعدة؟",contact_d:"راسلنا على واتساب 
 add:"أضف إلى السلة",sold:"نفد المخزون",order:"اطلب هذا الآن",share:"مشاركة",copied:"تم نسخ الرابط",related:"قد يعجبك أيضاً",newt:"جديد",
 cart_title:"سلّتك",empty:"السلة فارغة.",coupon:"كود الخصم",apply:"تطبيق",subtotal:"المجموع الفرعي",discount:"الخصم",delivery:"التوصيل",free:"مجاني",total:"الإجمالي",
 name:"الاسم الكامل",phone:"الهاتف (05/06/07...)",wilaya:"الولاية",commune:"البلدية",select_com:"اختر بلديتك",address:"العنوان (الشارع، الحي)",note:"ملاحظة (اختياري)",checkout:"تأكيد الطلب",
-e_name:"أدخل اسمك.",e_phone:"أدخل رقم هاتف جزائري صحيح.",e_wil:"اختر ولايتك.",e_com:"اختر بلديتك.",e_addr:"أدخل عنوانك.",bad_cp:"كود غير صالح",ok_cp:"تم تطبيق الخصم",nowa:"رقم واتساب غير مضبوط بعد (shop/config.json).",sell:"🏪 بع معنا — افتح متجرك",all_stores:"كل المتاجر",page:"صفحة المنتج",done_t:"تم استلام طلبك!",done_d:"سنتصل بك أو نراسلك لتأكيد الطلب وموعد التوصيل.",done_wa:"مرحباً، بخصوص طلبي",close:"إغلاق",order_fail:"مشكلة في الاتصال. لم يُرسل طلبك، حاول مرة أخرى بعد لحظات.",nocat:"لم تتم مزامنة الكتالوج بعد."}
+e_name:"أدخل اسمك.",e_phone:"أدخل رقم هاتف جزائري صحيح.",e_wil:"اختر ولايتك.",e_com:"اختر بلديتك.",terms:"أوافق على <a href=\"legal.html#cgv\" target=\"_blank\">شروط البيع</a>",e_terms:"يرجى قبول الشروط.",e_addr:"أدخل عنوانك.",bad_cp:"كود غير صالح",ok_cp:"تم تطبيق الخصم",nowa:"رقم واتساب غير مضبوط بعد (shop/config.json).",sell:"🏪 بع معنا — افتح متجرك",all_stores:"كل المتاجر",page:"صفحة المنتج",done_t:"تم استلام طلبك!",done_d:"سنتصل بك أو نراسلك لتأكيد الطلب وموعد التوصيل.",done_wa:"مرحباً، بخصوص طلبي",close:"إغلاق",order_fail:"مشكلة في الاتصال. لم يُرسل طلبك، حاول مرة أخرى بعد لحظات.",nocat:"لم تتم مزامنة الكتالوج بعد."}
 };
 
 let CFG={store_name:"AFFIRILHA",tagline:"",announcement:"",whatsapp:"",markup_percent:0,markup_flat:0,round_to:50,delivery_fee:600,free_shipping_over:0,delivery_fees:{},coupons:[],socials:{},pixel:{}};
@@ -366,6 +367,7 @@ function applyLang(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   $$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
   $$("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+  $("#cterms_l").innerHTML=t("terms");
   $$("#lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
   if(CFG.tagline&&lang==="en")$("#tagline").textContent=CFG.tagline;
   const cw=$("#cwil"),cur=cw.value;cw.innerHTML=`<option value="">${t("wilaya")}</option>`+WIL.map((w,i)=>`<option value="${String(i+1).padStart(2,"0")}">${String(i+1).padStart(2,"0")} - ${w}</option>`).join("");cw.value=cur;
@@ -393,7 +395,7 @@ async function load(){
   PRODUCTS=await jget("./shop/products.json",[]);
   if(CFG.supabase&&CFG.supabase.url&&CFG.supabase.anon_key){
     SB.init(CFG.supabase.url,CFG.supabase.anon_key);
-    try{const rows=await SB.select("sp_products","select=*,suppliers(store_name,slug,whatsapp)&order=created_at.desc&limit=1000");
+    try{const rows=await SB.select("sp_products","select=*,suppliers(store_name,slug,whatsapp,delivery_fees,delivery_fee_default)&order=created_at.desc&limit=1000");
       PRODUCTS=PRODUCTS.concat(rows.map(r=>({id:r.id,source:"supplier",title:r.title,category:r.category||"Marketplace",price:r.price,image:(r.images||[])[0]||"",gallery:r.images||[],description:r.description||"",in_stock:r.in_stock,removed:false,first_seen:r.created_at,supplier:r.suppliers})))}catch(e){}
   }
   state.store=new URLSearchParams(location.search).get("store")||"";
@@ -475,11 +477,20 @@ function closeProduct(){$("#pv").classList.remove("show");try{history.replaceSta
 const cartIds=()=>Object.keys(cart).filter(id=>{const p=PRODUCTS.find(x=>x.id==id);return p&&!p.removed&&p.in_stock});
 function save(){LS.set("aff_cart",JSON.stringify(cart));drawCart()}
 function add(id){cart[id]=(cart[id]||0)+1;save();$("#openCart").animate([{transform:"scale(1.15)"},{transform:"scale(1)"}],{duration:250});const p=PRODUCTS.find(x=>x.id==id);toast("✓ "+titleOf(p).slice(0,40));track("AddToCart",{content_ids:[String(id)],value:priceOf(p),currency:"DZD"})}
+function shipFee(w,lines){
+  const shopFee=(CFG.delivery_fees&&CFG.delivery_fees[w]!=null&&CFG.delivery_fees[w]!=="")?+CFG.delivery_fees[w]:+CFG.delivery_fee||0;
+  const g={};lines.forEach(({p,sub})=>{const k=(p.source==="supplier"&&p.supplier)?"s:"+p.supplier.slug:"shop";(g[k]=g[k]||{sub:0,p}).sub+=sub});
+  let fee=0;
+  for(const k in g){const{sub,p}=g[k];
+    if(k==="shop"){fee+=(+CFG.free_shipping_over>0&&sub>=+CFG.free_shipping_over)?0:shopFee;continue}
+    const s=p.supplier,F=s.delivery_fees||{},has=Object.keys(F).length>0||+s.delivery_fee_default>0;
+    fee+=!has?shopFee:(w&&F[w]!=null?+F[w]:+s.delivery_fee_default||0);
+  }
+  return fee}
 function totals(){
-  let sub=0;cartIds().forEach(id=>{const p=PRODUCTS.find(x=>x.id==id);sub+=(priceOf(p)||0)*cart[id]});
+  let sub=0;const lines=[];cartIds().forEach(id=>{const p=PRODUCTS.find(x=>x.id==id);const l=(priceOf(p)||0)*cart[id];sub+=l;lines.push({p,sub:l})});
   const disc=coupon?Math.round(sub*coupon.percent/100):0;const after=sub-disc;
-  const w=$("#cwil").value;let fee=(CFG.delivery_fees&&CFG.delivery_fees[w]!=null&&CFG.delivery_fees[w]!=="")?+CFG.delivery_fees[w]:+CFG.delivery_fee||0;
-  if(+CFG.free_shipping_over>0&&after>=+CFG.free_shipping_over)fee=0;
+  let fee=shipFee($("#cwil").value,lines);
   if(!sub)fee=0;
   return{sub,disc,fee,total:after+fee};
 }
@@ -500,6 +511,7 @@ function checkout(){
   const com=($("#ccom").hidden?$("#ccomt").value:$("#ccom").value).trim();
   if(com.length<2)return err("e_com");
   if(a.length<3)return err("e_addr");
+  if(!$("#cterms").checked)return err("e_terms");
   $("#err").textContent="";
   LS.set("aff_cust",JSON.stringify({n,p:$("#cphone").value,w,a,c:com}));
   const tot=totals();

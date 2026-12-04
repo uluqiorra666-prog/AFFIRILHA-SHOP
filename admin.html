@@ -117,7 +117,7 @@ tr:hover td{background:#171717}
     <h1 class="graf">AFFIRILHA · OWNER</h1>
     <div class="tabs" id="tabs">
       <button class="tab on" data-t="overview">Overview</button><button class="tab" data-t="products">Products</button>
-      <button class="tab" data-t="orders">Orders</button><button class="tab" data-t="suppliers">Suppliers</button><button class="tab" data-t="settings">Settings</button><button class="tab" data-t="activity">Activity</button>
+      <button class="tab" data-t="orders">Orders</button><button class="tab" data-t="suppliers">Suppliers</button><button class="tab" data-t="settings">Settings</button><button class="tab" data-t="report">Report</button><button class="tab" data-t="activity">Activity</button>
     </div>
     <div class="sp"></div>
     <a class="btn sm" id="viewShop" target="_blank" rel="noopener">View shop ↗</a>
@@ -234,7 +234,7 @@ $("#syncNow").onclick=async()=>{
 
 /* ---------- views ---------- */
 $("#tabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;S.tab=b.dataset.t;$$(".tab").forEach(x=>x.classList.toggle("on",x===b));render()};
-function render(){({overview:vOverview,products:vProducts,orders:vOrders,suppliers:vSuppliers,settings:vSettings,activity:vActivity})[S.tab]()}
+function render(){({overview:vOverview,products:vProducts,orders:vOrders,suppliers:vSuppliers,settings:vSettings,report:vReport,activity:vActivity})[S.tab]()}
 
 const EVT={new:["🆕 New product","pk"],out_of_stock:["⛔ Out of stock","red"],back_in_stock:["✅ Back in stock","grn"],removed:["🗑 Removed","red"],relisted:["♻ Relisted","grn"],price_up:["📈 Supplier price up","yl"],price_down:["📉 Supplier price down","cy"]};
 const evRow=e=>{const x=EVT[e.type]||[e.type,""];return `<div class="ev"><span class="pill ${x[1]}">${x[0]}</span><span class="tt">${esc(e.title)} <span class="hint">#${e.id} ${esc(e.detail||"")}</span></span><small>${ago(e.t)}</small></div>`};
@@ -472,7 +472,7 @@ async function vOrders(){
   const set=Object.fromEntries(settings.map(r=>[r.key,r.value]));
   const bad=o=>o.order_items.some(i=>i.source==="sawa9ly"&&["failed","placing"].includes(i.fulfil_status));
   const waiting=orders.filter(o=>o.order_items.some(i=>i.source==="sawa9ly"&&i.fulfil_status==="pending")).length;
-  const list=orders.filter(o=>S.of==="all"||(S.of==="attn"&&bad(o))||(S.of==="open"&&["new","processing"].includes(o.status)));
+  const list=orders.filter(o=>S.of==="all"||(S.of==="attn"&&bad(o))||(S.of==="call"&&o.confirm_status==="unconfirmed"&&o.status!=="cancelled")||(S.of==="open"&&["new","processing"].includes(o.status)));
   $("#view").innerHTML=`
   <div class="stats">
     <div class="stat"><b>${orders.length}</b><span>Latest orders</span></div>
@@ -482,13 +482,17 @@ async function vOrders(){
   </div>
   <div class="box"><h3>🤖 Automatic ordering on Sawa9ly</h3>
     <div class="bar"><label class="chk" style="margin:0"><input type="checkbox" id="ap" ${set.auto_place===true?"checked":""} style="width:auto"><span><b>${set.auto_place===true?"ON":"OFF"}</b> — the bot places new Sawa9ly orders automatically</span></label>
+    <label class="chk" style="margin:0"><input type="checkbox" id="rc" ${set.require_confirm!==false?"checked":""} style="width:auto"><span>Only place orders I marked <b>Confirmed</b></span></label>
     <span class="hint">Daily limit</span><input id="cap" type="number" min="0" style="max-width:90px" value="${+set.daily_cap||30}"><button class="btn sm" id="capSave">Save limit</button></div>
     <p class="hint">Turn it OFF to stop all automatic ordering instantly (orders keep arriving here). The bot runs every ~10 minutes.</p></div>
-  <div class="bar"><select id="of"><option value="all">All orders</option><option value="attn">Need attention</option><option value="open">Open</option></select><button class="btn sm" id="rf">⟳ Refresh</button></div>
+  <div class="bar"><select id="of"><option value="all">All orders</option><option value="attn">Need attention</option><option value="call">To call (unconfirmed)</option><option value="open">Open</option></select><button class="btn sm" id="rf">⟳ Refresh</button></div>
   ${list.map(o=>{const ph=String(o.phone).replace(/\D/g,"").replace(/^0/,"213");return `<div class="box"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
     <b>#${o.id}</b><span class="hint">${new Date(o.created_at).toLocaleString()}</span><b>${esc(o.customer_name)}</b><span>📞 ${esc(o.phone)}</span><span>📍 ${esc(o.wilaya)}</span>
-    ${o.src?`<span class="pill cy">src: ${esc(o.src)}</span>`:""}<div class="sp"></div><b class="profit">${dz(o.total)}</b>
-    <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${ph}">💬 Customer</a></div>
+    ${o.src?`<span class="pill cy">src: ${esc(o.src)}</span>`:""}<div class="sp"></div><span class="pill ${o.confirm_status==="confirmed"?"grn":o.confirm_status==="refused"?"red":"yl"}">${o.confirm_status==="confirmed"?"✅ confirmed":o.confirm_status==="refused"?"❌ refused":"📞 to call"}</span>${o.user_id?'<span class="pill cy">account</span>':""}<b class="profit">${dz(o.total)}</b>
+    <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${ph}">💬 Customer</a><a class="btn sm" href="tel:${esc(o.phone)}">📞 Call</a>
+    ${o.confirm_status!=="confirmed"?`<button class="btn sm" data-oc="${o.id}" data-act="confirm">✅ Confirmed</button>`:""}
+    ${o.confirm_status!=="refused"?`<button class="btn sm red" data-oc="${o.id}" data-act="refuse">❌ Refused</button>`:""}
+    <button class="btn sm red" data-oc="${o.id}" data-act="block" data-ph="${esc(o.phone)}">⛔ Block phone</button></div>
     <p class="hint" style="margin-bottom:8px">🏠 ${esc(o.address)}${o.note?" · 📝 "+esc(o.note):""}</p>
     ${o.order_items.sort((a,b)=>a.id-b.id).map(i=>{const st=ISTAT[i.fulfil_status]||[i.fulfil_status,""];
       return `<div class="ev"><span class="pill ${i.source==="sawa9ly"?"yl":"pk"}">${i.source==="sawa9ly"?"Sawa9ly":"Supplier"}</span><span class="tt">${esc(i.title)} × ${i.qty} · ${dz(i.unit_price*i.qty)}${i.external_ref?` <span class="hint">ref ${esc(i.external_ref)}</span>`:""}${i.error?` <span style="color:var(--red)" class="hint">⚠ ${esc(i.error)}</span>`:""}</span>
@@ -498,13 +502,51 @@ async function vOrders(){
       ${!["cancelled","delivered"].includes(i.fulfil_status)?`<button class="btn sm red" data-oi="${i.id}" data-act="cancel">Cancel</button>`:""}</div>`}).join("")}</div>`}).join("")||'<div class="box hint">No orders here.</div>'}`;
   $("#of").value=S.of;$("#of").onchange=e=>{S.of=e.target.value;vOrders()};$("#rf").onclick=vOrders;
   $("#ap").onchange=async e=>{try{await SB.update("settings","key=eq.auto_place",{value:e.target.checked});toast(e.target.checked?"Automatic ordering ON":"Automatic ordering OFF");vOrders()}catch(err){toast(err.message,true)}};
+  $("#rc").onchange=async e=>{try{await SB.update("settings","key=eq.require_confirm",{value:e.target.checked});toast(e.target.checked?"Bot waits for your confirmation":"Bot places orders without confirmation")}catch(err){toast(err.message,true)}};
   $("#capSave").onclick=async()=>{try{await SB.update("settings","key=eq.daily_cap",{value:Math.max(0,+$("#cap").value||0)});toast("Saved ✓")}catch(err){toast(err.message,true)}};
-  $("#view").onclick=async e=>{const b=e.target.closest("[data-oi]");if(!b)return;const id=b.dataset.oi,a=b.dataset.act;
+  $("#view").onclick=async e=>{
+    const c=e.target.closest("[data-oc]");
+    if(c){const id=c.dataset.oc,a=c.dataset.act;try{
+      if(a==="confirm")await SB.update("orders","id=eq."+id,{confirm_status:"confirmed"});
+      if(a==="refuse"){if(!confirm("Mark as refused? All its items will be cancelled."))return;await SB.update("orders","id=eq."+id,{confirm_status:"refused",status:"cancelled"});await SB.update("order_items","order_id=eq."+id+"&fulfil_status=in.(pending,failed)",{fulfil_status:"cancelled"})}
+      if(a==="block"){if(!confirm("Block this phone number from ordering again?"))return;const p=String(c.dataset.ph).replace(/\D/g,"").slice(-9);await SB.insert("blocked_phones",{phone:p,reason:"blocked from admin"});toast("Blocked ✓");return}
+      vOrders()}catch(err){toast(err.message.includes("duplicate")?"Already blocked":err.message,true)}return}
+    const b=e.target.closest("[data-oi]");if(!b)return;const id=b.dataset.oi,a=b.dataset.act;
     try{
       if(a==="retry")await SB.update("order_items","id=eq."+id,{fulfil_status:"pending",attempts:0,error:null});
       if(a==="placed"){const ref=prompt("Sawa9ly order number (optional):","")??null;if(ref===null)return;await SB.update("order_items","id=eq."+id,{fulfil_status:"placed",external_ref:ref||"manual",error:null})}
       if(a==="cancel"){if(!confirm("Cancel this item? (It will not be ordered.)"))return;await SB.update("order_items","id=eq."+id,{fulfil_status:"cancelled"})}
       vOrders()}catch(err){toast(err.message,true)}};
+}
+async function vReport(){
+  $("#view").innerHTML='<p class="hint">Loading…</p>';
+  if(!await sbReady())return;
+  const days=+(S.rdays||30),since=new Date(Date.now()-days*864e5).toISOString();
+  let rows;try{rows=await SB.select("orders","select=id,created_at,total,delivery_fee,confirm_status,status,wilaya,src,order_items(source,qty,unit_price,base_cost,fulfil_status)&created_at=gte."+since+"&order=id.desc&limit=1000")}catch(e){$("#view").innerHTML='<div class="box">'+esc(e.message)+'</div>';return}
+  const live=i=>!["cancelled","failed"].includes(i.fulfil_status);
+  const real=rows.filter(o=>o.confirm_status!=="refused"&&o.status!=="cancelled");
+  let rev=0,profit=0,missing=0;
+  real.forEach(o=>o.order_items.filter(live).forEach(i=>{const line=i.unit_price*i.qty;rev+=line;if(i.source==="sawa9ly"){if(i.base_cost!=null)profit+=line-i.base_cost*i.qty;else missing++}else profit+=0}));
+  const failed=rows.filter(o=>o.order_items.some(i=>i.fulfil_status==="failed")).length;
+  const refused=rows.filter(o=>o.confirm_status==="refused").length,conf=rows.filter(o=>o.confirm_status==="confirmed").length;
+  const placed=rows.filter(o=>o.order_items.some(i=>i.source==="sawa9ly"&&["placed","confirmed","shipped","delivered"].includes(i.fulfil_status))).length;
+  const byW={};real.forEach(o=>{const w=String(o.wilaya).split("|")[0].trim();byW[w]=(byW[w]||0)+1});
+  const top=Object.entries(byW).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const bySrc={};rows.forEach(o=>{const k=o.src||"direct";bySrc[k]=(bySrc[k]||0)+1});
+  $("#view").innerHTML=`<div class="bar"><select id="rd"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div>
+  <div class="stats">
+   <div class="stat"><b>${rows.length}</b><span>Orders received</span></div>
+   <div class="stat ok"><b>${conf}</b><span>Confirmed by phone</span></div>
+   <div class="stat pk"><b>${placed}</b><span>Placed on Sawa9ly</span></div>
+   <div class="stat warn"><b>${failed}</b><span>Failed / need review</span></div>
+   <div class="stat"><b>${refused}</b><span>Refused</span></div>
+   <div class="stat ok"><b>${dz(rev)}</b><span>Product sales (without delivery)</span></div>
+   <div class="stat ok"><b>${dz(profit)}</b><span>Estimated profit (Sawa9ly items)</span></div>
+  </div>
+  <div class="box"><p class="hint">Profit = your selling price − Sawa9ly cost, for items that are not cancelled/failed. It ignores delivery fees and returns, so treat it as an estimate.${missing?` ${missing} item(s) have no cost saved yet and are not counted.`:""}</p></div>
+  <div class="two"><div class="box"><h3>Top wilayas</h3>${top.map(([w,n])=>`<div class="ev"><span class="tt">${esc(w)}</span><b>${n}</b></div>`).join("")||'<p class="hint">No data</p>'}</div>
+  <div class="box"><h3>Where orders come from</h3>${Object.entries(bySrc).sort((a,b)=>b[1]-a[1]).map(([w,n])=>`<div class="ev"><span class="tt">${esc(w)}</span><b>${n}</b></div>`).join("")}</div></div>`;
+  $("#rd").value=String(days);$("#rd").onchange=e=>{S.rdays=e.target.value;vReport()};
 }
 async function vSuppliers(){
   $("#view").innerHTML='<p class="hint">Loading…</p>';

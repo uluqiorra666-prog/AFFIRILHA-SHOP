@@ -70,7 +70,7 @@ main{max-width:1100px;margin:auto;padding:20px 18px}
 <div id="app" hidden>
   <header><div class="top">
     <h1 class="graf" id="h_name" style="font-size:1.2rem"></h1>
-    <button class="tab on" data-t="products">Products</button><button class="tab" data-t="orders">Orders</button><button class="tab" data-t="store">My store</button>
+    <button class="tab on" data-t="products">Products</button><button class="tab" data-t="orders">Orders</button><button class="tab" data-t="delivery">Delivery fees</button><button class="tab" data-t="store">My store</button>
     <div class="sp"></div><a class="btn sm" id="h_view" target="_blank" rel="noopener">View my store ↗</a><button class="btn sm red" id="h_out">Log out</button>
   </div></header>
   <main id="view"></main>
@@ -131,7 +131,7 @@ async function loadData(){
 function render(){
   const st={pending:["pending","⏳ Your store is waiting for approval. You can add products now, they go live on the shop as soon as you are approved."],suspended:["suspended","⛔ Your store is suspended. Contact the shop owner."],approved:["ok","✅ Your store is live."]}[ME.status];
   $("#view").innerHTML=`<div class="banner ${st[0]}">${st[1]}</div><div id="inner"></div>`;
-  ({products:vProducts,orders:vOrders,store:vStore})[tab]();
+  ({products:vProducts,orders:vOrders,delivery:vDelivery,store:vStore})[tab]();
 }
 /* ---------- products ---------- */
 function vProducts(){
@@ -211,6 +211,25 @@ function vOrders(){
     <div><b>${esc(o.customer_name)}</b><br><small>📞 ${esc(o.phone)}<br>📍 ${esc(o.wilaya)}<br>🏠 ${esc(o.address)}${o.note?"<br>📝 "+esc(o.note):""}</small></div>
     <div class="row"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${ph}">💬 WhatsApp</a>
     ${["confirmed","shipped","delivered","cancelled"].filter(x=>x!==i.fulfil_status).map(x=>`<button class="btn sm ${x==="cancelled"?"red":""}" data-item="${i.id}" data-status="${x}">${ST[x][0]}</button>`).join("")}</div></div></div>`}).join(""):'<p class="hint">No orders yet. Share your product links to get your first one!</p>';
+}
+const WIL=["Adrar","Chlef","Laghouat","Oum El Bouaghi","Batna","Béjaïa","Biskra","Béchar","Blida","Bouira","Tamanrasset","Tébessa","Tlemcen","Tiaret","Tizi Ouzou","Alger","Djelfa","Jijel","Sétif","Saïda","Skikda","Sidi Bel Abbès","Annaba","Guelma","Constantine","Médéa","Mostaganem","M'Sila","Mascara","Ouargla","Oran","El Bayadh","Illizi","Bordj Bou Arréridj","Boumerdès","El Tarf","Tindouf","Tissemsilt","El Oued","Khenchela","Souk Ahras","Tipaza","Mila","Aïn Defla","Naâma","Aïn Témouchent","Ghardaïa","Relizane","Timimoun","Bordj Badji Mokhtar","Ouled Djellal","Béni Abbès","In Salah","In Guezzam","Touggourt","Djanet","El M'Ghair","El Meniaa"];
+/* ---------- delivery fees ---------- */
+function vDelivery(){
+  const F=ME.delivery_fees||{};
+  $("#inner").innerHTML=`<div class="box" style="max-width:760px"><h3>Your delivery fees (DZD)</h3>
+  <p class="hint" style="margin:6px 0 12px">Customers who buy your products pay these fees. Leave a wilaya empty to use your default fee. Put <b>0</b> for free delivery.</p>
+  <label>Default fee (used for every wilaya you leave empty)</label><input id="d_def" type="number" min="0" max="5000" value="${+ME.delivery_fee_default||0}">
+  <div class="row" style="margin:10px 0"><input id="d_all" type="number" min="0" max="5000" placeholder="Fee for all wilayas" style="max-width:200px"><button class="btn sm" id="d_fill">Fill all wilayas with this</button></div>
+  <div class="two" id="d_grid">${WIL.map((w,i)=>{const c=String(i+1).padStart(2,"0");return `<div class="row" style="flex-wrap:nowrap"><span style="flex:1;font-size:.85rem">${c} - ${esc(w)}</span><input data-w="${c}" type="number" min="0" max="5000" style="max-width:110px" value="${F[c]??""}"></div>`}).join("")}</div>
+  <button class="btn pri" id="d_save" style="margin-top:14px">Save delivery fees</button></div>`;
+  $("#d_fill").onclick=()=>{const v=$("#d_all").value;if(v==="")return;$$("#d_grid [data-w]").forEach(i=>i.value=v)};
+  $("#d_save").onclick=async()=>{
+    const f={};let bad=false;
+    $$("#d_grid [data-w]").forEach(i=>{if(i.value==="")return;const n=Math.round(+i.value);if(!(n>=0&&n<=5000))bad=true;else f[i.dataset.w]=n});
+    const d=Math.round(+$("#d_def").value||0);
+    if(bad||!(d>=0&&d<=5000))return toast("Fees must be between 0 and 5000",true);
+    try{[ME]=await SB.update("suppliers","id=eq."+ME.id,{delivery_fees:f,delivery_fee_default:d});toast("Saved ✓")}catch(e){toast(e.message,true)}
+  };
 }
 /* ---------- store ---------- */
 function vStore(){

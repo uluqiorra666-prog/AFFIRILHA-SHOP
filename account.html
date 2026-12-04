@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFFIRILHA – Account</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0c;--panel:#141414;--line:#262626;--text:#f4f4f4;--muted:#9a9a9a;--orange:#ff8a00;--yellow:#ffe600;--pink:#ff1fd1;--green:#39ff14;--red:#ff5a5a;--cyan:#13e6ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Rubik,system-ui,sans-serif;padding:0 16px 60px}
+.wrap{max-width:640px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);margin-bottom:20px;gap:10px}
+header a{color:var(--yellow);text-decoration:none}.graf{font-family:Bungee,cursive;background:linear-gradient(90deg,var(--orange),var(--pink));-webkit-background-clip:text;color:transparent;font-size:1.4rem}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{font-size:1.05rem;color:var(--yellow);margin-bottom:10px}
+input{width:100%;background:#0c0c0c;border:1px solid var(--line);color:var(--text);padding:11px 12px;border-radius:10px;font:inherit;margin:5px 0}
+button{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:10px 16px;border-radius:999px;font:inherit;cursor:pointer}
+button.pri{background:linear-gradient(90deg,var(--orange),var(--pink));border:0;color:#000;font-weight:700;width:100%;margin-top:8px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button.on{border-color:var(--yellow);color:var(--yellow)}
+.hint{color:var(--muted);font-size:.85rem}.err{color:var(--red);font-size:.88rem;margin-top:6px;min-height:1em}
+.ord{border-top:1px solid var(--line);padding:12px 0}.ord:first-child{border-top:0}
+.pill{display:inline-block;font-size:.75rem;padding:3px 10px;border-radius:999px;background:#262626}
+.s-delivered{background:rgba(57,255,20,.15);color:var(--green)}.s-cancelled{background:rgba(255,90,90,.18);color:var(--red)}
+.s-shipped,.s-preparing{background:rgba(19,230,255,.15);color:var(--cyan)}.s-awaiting_confirmation{background:rgba(255,230,0,.15);color:var(--yellow)}
+.row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.bar{height:6px;background:#262626;border-radius:6px;margin:10px 0;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),var(--pink))}
+[hidden]{display:none!important}
+</style></head><body><div class="wrap">
+<header><span class="graf">AFFIRILHA</span><span><button id="lg">FR</button> <a href="./" id="back"></a></span></header>
+
+<div class="box"><h2 id="t_track"></h2>
+  <input id="k_id" inputmode="numeric"><input id="k_ph" inputmode="tel">
+  <button class="pri" id="k_go"></button><div class="err" id="k_err"></div><div id="k_out"></div></div>
+
+<div class="box" id="guest" hidden><h2 id="t_acc"></h2>
+  <p class="hint" id="t_why" style="margin-bottom:8px"></p>
+  <div class="tabs"><button id="m_in" class="on"></button><button id="m_up"></button></div>
+  <input id="a_e" type="email" autocomplete="email"><input id="a_p" type="password" autocomplete="current-password">
+  <button class="pri" id="a_go"></button><div class="err" id="a_err"></div></div>
+
+<div class="box" id="member" hidden><div class="row"><h2 id="t_my"></h2><button id="out"></button></div><p class="hint" id="who" style="margin-bottom:6px"></p><div id="list"></div></div>
+
+<script src="sb.js"></script>
+<script>
+const D={
+fr:{back:"← Boutique",track:"Suivre une commande",idph:"Numéro de commande (ex: 12)",phph:"Téléphone utilisé pour la commande",go:"Voir le statut",nf:"Commande introuvable. Vérifiez le numéro et le téléphone.",
+ acc:"Mon compte",why:"Créez un compte pour retrouver toutes vos commandes. Commander sans compte reste possible.",in:"Connexion",up:"Créer un compte",email:"E-mail",pass:"Mot de passe (8 caractères min.)",login:"Se connecter",signup:"Créer mon compte",
+ conf:"Compte créé. Vérifiez votre e-mail pour confirmer, puis connectez-vous.",my:"Mes commandes",out:"Déconnexion",none:"Aucune commande liée à ce compte pour l'instant. Connectez-vous avant de commander pour qu'elle apparaisse ici.",
+ st:{awaiting_confirmation:"En attente de confirmation (nous vous appelons)",preparing:"En préparation",shipped:"Expédiée",delivered:"Livrée",cancelled:"Annulée"},tot:"Total",del:"dont livraison"},
+ar:{back:"→ المتجر",track:"تتبع طلب",idph:"رقم الطلب (مثال: 12)",phph:"الهاتف المستعمل في الطلب",go:"عرض الحالة",nf:"الطلب غير موجود. تحقق من الرقم والهاتف.",
+ acc:"حسابي",why:"أنشئ حسابًا لتجد كل طلباتك. يمكنك أيضًا الطلب بدون حساب.",in:"دخول",up:"إنشاء حساب",email:"البريد الإلكتروني",pass:"كلمة المرور (8 أحرف على الأقل)",login:"دخول",signup:"إنشاء حسابي",
+ conf:"تم إنشاء الحساب. تحقق من بريدك لتأكيده ثم سجّل الدخول.",my:"طلباتي",out:"خروج",none:"لا توجد طلبات مرتبطة بهذا الحساب بعد. سجّل الدخول قبل الطلب لتظهر هنا.",
+ st:{awaiting_confirmation:"في انتظار التأكيد (سنتصل بك)",preparing:"قيد التحضير",shipped:"تم الشحن",delivered:"تم التسليم",cancelled:"ملغى"},tot:"المجموع",del:"منها التوصيل"},
+en:{back:"← Shop",track:"Track an order",idph:"Order number (e.g. 12)",phph:"Phone used for the order",go:"Show status",nf:"Order not found. Check the number and phone.",
+ acc:"My account",why:"Create an account to keep all your orders in one place. Ordering without an account still works.",in:"Log in",up:"Sign up",email:"Email",pass:"Password (min. 8 characters)",login:"Log in",signup:"Create my account",
+ conf:"Account created. Check your email to confirm, then log in.",my:"My orders",out:"Log out",none:"No orders linked to this account yet. Log in before ordering so it shows up here.",
+ st:{awaiting_confirmation:"Waiting for confirmation (we will call you)",preparing:"Being prepared",shipped:"Shipped",delivered:"Delivered",cancelled:"Cancelled"},tot:"Total",del:"incl. delivery"}};
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Number(n).toLocaleString("fr-FR")+" DZD";
+let lang="fr",mode="in",cfg={};try{lang=localStorage.getItem("aff_lang")||((navigator.language||"").startsWith("ar")?"ar":"fr")}catch(e){}
+if(!D[lang])lang="fr";const t=k=>D[lang][k];
+const PCT={awaiting_confirmation:20,preparing:50,shipped:80,delivered:100,cancelled:0};
+function card(o){return `<div class="ord"><div class="row"><b>#${o.id}</b><span class="pill s-${o.status}">${esc(t("st")[o.status]||o.status)}</span></div>
+ <div class="bar"><i style="width:${PCT[o.status]??0}%"></i></div>
+ ${(o.items||[]).map(i=>`<div class="hint">• ${esc(i.title)} × ${i.qty}</div>`).join("")}
+ <div class="hint" style="margin-top:4px">${esc(String(o.wilaya||""))} · ${t("tot")}: <b style="color:var(--yellow)">${fmt(o.total)}</b> (${t("del")}: ${fmt(o.delivery_fee||0)}) · ${new Date(o.created_at).toLocaleDateString()}</div></div>`}
+function draw(){
+  document.documentElement.lang=lang;document.body.dir=lang==="ar"?"rtl":"ltr";$("#lg").textContent=lang.toUpperCase();
+  $("#back").textContent=t("back");$("#t_track").textContent=t("track");$("#k_id").placeholder=t("idph");$("#k_ph").placeholder=t("phph");$("#k_go").textContent=t("go");
+  $("#t_acc").textContent=t("acc");$("#t_why").textContent=t("why");$("#m_in").textContent=t("in");$("#m_up").textContent=t("up");$("#a_e").placeholder=t("email");$("#a_p").placeholder=t("pass");
+  $("#a_go").textContent=mode==="in"?t("login"):t("signup");$("#t_my").textContent=t("my");$("#out").textContent=t("out");
+  $("#m_in").classList.toggle("on",mode==="in");$("#m_up").classList.toggle("on",mode==="up");
+}
+$("#lg").onclick=()=>{lang={fr:"ar",ar:"en",en:"fr"}[lang];try{localStorage.setItem("aff_lang",lang)}catch(e){}draw()};
+$("#m_in").onclick=()=>{mode="in";draw()};$("#m_up").onclick=()=>{mode="up";draw()};
+$("#k_go").onclick=async()=>{
+  $("#k_err").textContent="";$("#k_out").innerHTML="";const id=parseInt($("#k_id").value.replace(/\D/g,""),10),ph=$("#k_ph").value;
+  if(!id||ph.replace(/\D/g,"").length<9){$("#k_err").textContent=t("nf");return}
+  try{const r=await SB.rpc("track_order",{p_order:id,p_phone:ph});if(!r)$("#k_err").textContent=t("nf");else $("#k_out").innerHTML=card(r)}catch(e){$("#k_err").textContent=t("nf")}
+};
+async function show(){
+  const u=SB.user();$("#guest").hidden=!!u;$("#member").hidden=!u;if(!u)return;
+  $("#who").textContent=u.email||"";
+  try{const L=await SB.rpc("my_orders");$("#list").innerHTML=(L&&L.length)?L.map(card).join(""):`<p class="hint">${t("none")}</p>`}catch(e){$("#list").innerHTML=`<p class="err">${esc(e.message)}</p>`}
+}
+$("#a_go").onclick=async()=>{
+  $("#a_err").textContent="";const e=$("#a_e").value.trim(),p=$("#a_p").value;
+  if(!/^\S+@\S+\.\S+$/.test(e)||p.length<8){$("#a_err").textContent=t("pass");return}
+  try{if(mode==="in"){await SB.signIn(e,p)}else{const r=await SB.signUp(e,p);if(r.confirm){$("#a_err").textContent=t("conf");return}}await show()}catch(x){$("#a_err").textContent=x.message}
+};
+$("#out").onclick=()=>{SB.signOut();show()};
+(async()=>{draw();try{cfg=await(await fetch("shop/config.json?"+Date.now())).json()}catch(e){}
+  const c=cfg.supabase||{};if(!SB.init(c.url,c.anon_key)){$("#guest").hidden=true;$("#k_go").disabled=true;return}
+  show()})();
+</script>
+</div></body></html>
