@@ -36,20 +36,20 @@ button.pri{background:linear-gradient(90deg,var(--orange),var(--pink));border:0;
   <input id="a_e" type="email" autocomplete="email"><input id="a_p" type="password" autocomplete="current-password">
   <button class="pri" id="a_go"></button><div class="err" id="a_err"></div></div>
 
-<div class="box" id="member" hidden><div class="row"><h2 id="t_my"></h2><button id="out"></button></div><p class="hint" id="who" style="margin-bottom:6px"></p><div id="list"></div></div>
+<div class="box" id="member" hidden><div class="row"><h2 id="t_my"></h2><button id="out"></button></div><p class="hint" id="who" style="margin-bottom:6px"></p><label class="chk" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="msub" style="width:auto"><span id="msub_l"></span></label><div id="list"></div></div>
 
 <script src="sb.js"></script>
 <script>
 const D={
-fr:{back:"← Boutique",track:"Suivre une commande",idph:"Numéro de commande (ex: 12)",phph:"Téléphone utilisé pour la commande",go:"Voir le statut",nf:"Commande introuvable. Vérifiez le numéro et le téléphone.",
+fr:{offers:"Recevoir les nouveautés et offres (gratuit, facultatif)",back:"← Boutique",track:"Suivre une commande",idph:"Numéro de commande (ex: 12)",phph:"Téléphone utilisé pour la commande",go:"Voir le statut",nf:"Commande introuvable. Vérifiez le numéro et le téléphone.",
  acc:"Mon compte",why:"Créez un compte pour retrouver toutes vos commandes. Commander sans compte reste possible.",in:"Connexion",up:"Créer un compte",email:"E-mail",pass:"Mot de passe (8 caractères min.)",login:"Se connecter",signup:"Créer mon compte",
  conf:"Compte créé. Vérifiez votre e-mail pour confirmer, puis connectez-vous.",my:"Mes commandes",out:"Déconnexion",none:"Aucune commande liée à ce compte pour l'instant. Connectez-vous avant de commander pour qu'elle apparaisse ici.",
  st:{awaiting_confirmation:"En attente de confirmation (nous vous appelons)",preparing:"En préparation",shipped:"Expédiée",delivered:"Livrée",cancelled:"Annulée"},tot:"Total",del:"dont livraison"},
-ar:{back:"→ المتجر",track:"تتبع طلب",idph:"رقم الطلب (مثال: 12)",phph:"الهاتف المستعمل في الطلب",go:"عرض الحالة",nf:"الطلب غير موجود. تحقق من الرقم والهاتف.",
+ar:{offers:"أريد استلام الجديد والعروض (مجاني واختياري)",back:"→ المتجر",track:"تتبع طلب",idph:"رقم الطلب (مثال: 12)",phph:"الهاتف المستعمل في الطلب",go:"عرض الحالة",nf:"الطلب غير موجود. تحقق من الرقم والهاتف.",
  acc:"حسابي",why:"أنشئ حسابًا لتجد كل طلباتك. يمكنك أيضًا الطلب بدون حساب.",in:"دخول",up:"إنشاء حساب",email:"البريد الإلكتروني",pass:"كلمة المرور (8 أحرف على الأقل)",login:"دخول",signup:"إنشاء حسابي",
  conf:"تم إنشاء الحساب. تحقق من بريدك لتأكيده ثم سجّل الدخول.",my:"طلباتي",out:"خروج",none:"لا توجد طلبات مرتبطة بهذا الحساب بعد. سجّل الدخول قبل الطلب لتظهر هنا.",
  st:{awaiting_confirmation:"في انتظار التأكيد (سنتصل بك)",preparing:"قيد التحضير",shipped:"تم الشحن",delivered:"تم التسليم",cancelled:"ملغى"},tot:"المجموع",del:"منها التوصيل"},
-en:{back:"← Shop",track:"Track an order",idph:"Order number (e.g. 12)",phph:"Phone used for the order",go:"Show status",nf:"Order not found. Check the number and phone.",
+en:{offers:"Send me new drops and offers (free, optional)",back:"← Shop",track:"Track an order",idph:"Order number (e.g. 12)",phph:"Phone used for the order",go:"Show status",nf:"Order not found. Check the number and phone.",
  acc:"My account",why:"Create an account to keep all your orders in one place. Ordering without an account still works.",in:"Log in",up:"Sign up",email:"Email",pass:"Password (min. 8 characters)",login:"Log in",signup:"Create my account",
  conf:"Account created. Check your email to confirm, then log in.",my:"My orders",out:"Log out",none:"No orders linked to this account yet. Log in before ordering so it shows up here.",
  st:{awaiting_confirmation:"Waiting for confirmation (we will call you)",preparing:"Being prepared",shipped:"Shipped",delivered:"Delivered",cancelled:"Cancelled"},tot:"Total",del:"incl. delivery"}};
@@ -78,7 +78,8 @@ $("#k_go").onclick=async()=>{
 };
 async function show(){
   const u=SB.user();$("#guest").hidden=!!u;$("#member").hidden=!u;if(!u)return;
-  $("#who").textContent=u.email||"";
+  $("#who").textContent=u.email||"";$("#msub_l").textContent=t("offers");
+  try{const m=await SB.rpc("my_subscription");$("#msub").checked=!!(m&&m.active)}catch(e){}
   try{const L=await SB.rpc("my_orders");$("#list").innerHTML=(L&&L.length)?L.map(card).join(""):`<p class="hint">${t("none")}</p>`}catch(e){$("#list").innerHTML=`<p class="err">${esc(e.message)}</p>`}
 }
 $("#a_go").onclick=async()=>{
@@ -86,6 +87,7 @@ $("#a_go").onclick=async()=>{
   if(!/^\S+@\S+\.\S+$/.test(e)||p.length<8){$("#a_err").textContent=t("pass");return}
   try{if(mode==="in"){await SB.signIn(e,p)}else{const r=await SB.signUp(e,p);if(r.confirm){$("#a_err").textContent=t("conf");return}}await show()}catch(x){$("#a_err").textContent=x.message}
 };
+$("#msub").onchange=async e=>{try{const m=await SB.rpc("set_my_subscription",{on_off:e.target.checked});e.target.checked=!!m.active}catch(x){e.target.checked=!e.target.checked;alert(x.message)}};
 $("#out").onclick=()=>{SB.signOut();show()};
 (async()=>{draw();try{cfg=await(await fetch("shop/config.json?"+Date.now())).json()}catch(e){}
   const c=cfg.supabase||{};if(!SB.init(c.url,c.anon_key)){$("#guest").hidden=true;$("#k_go").disabled=true;return}

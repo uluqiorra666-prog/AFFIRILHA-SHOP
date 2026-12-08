@@ -259,6 +259,7 @@ footer{text-align:start;padding:46px 20px 100px;margin-top:40px;background:#0505
   .card .info{padding:10px}.card .t{font-size:.82rem}.add{width:36px;height:36px}.fab{width:40px;height:40px}
   .wall{gap:12px}
 }
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -382,6 +383,7 @@ footer{text-align:start;padding:46px 20px 100px;margin-top:40px;background:#0505
     <input id="caddr" data-ph="address" autocomplete="street-address">
     <input id="cnote" data-ph="note">
 <label class="chk" style="display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--muted);margin:8px 0"><input type="checkbox" id="cterms" style="width:auto"><span id="cterms_l"></span></label>
+<label class="chk" style="display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--muted);margin:8px 0"><input type="checkbox" id="csub" style="width:auto"><span id="csub_l"></span></label>
     <div class="err" id="err"></div>
     <button class="cta wa" id="checkout" data-i="checkout"></button>
   </div>
@@ -404,7 +406,7 @@ instock:"In stock only",s_new:"Newest",s_low:"Price: low → high",s_high:"Price
 how:"How it works",st1t:"Pick your items",st1d:"Browse the shop and add what you like to the cart.",st2t:"Place your order",st2d:"Fill your details and confirm. We call you to confirm the delivery time.",st3t:"Get it & pay",st3d:"Receive your order at home or the delivery desk and pay cash on delivery.",
 why:"Why AFFIRILHA",w1t:"58 wilayas",w1d:"We deliver everywhere in Algeria.",w2t:"Pay on delivery",w2d:"Check your order first, pay when it arrives.",w3t:"Fresh drops",w3d:"New products added all the time.",w4t:"Real support",w4d:"Talk to a real person on WhatsApp.",
 faq:"FAQ",q1:"How long does delivery take?",a1:"Usually 2–6 working days depending on your wilaya. We confirm the exact time by phone.",q2:"Can I pay on delivery?",a2:"Yes. Cash on delivery is available for all wilayas.",q3:"What if the product is not what I ordered?",a3:"Contact us on WhatsApp right away with photos and we will sort it out.",q4:"How do I order?",a4:"Add items to the cart, fill your details, and tap Place order.",
-contact:"Need help?",contact_d:"Message us on WhatsApp for questions, bulk orders or custom requests.",chat:"Chat on WhatsApp",foot:"Prices in DZD · Orders confirmed by phone",
+contact:"Need help?",contact_d:"Questions, bulk orders or custom requests? Write to us.",chat:"Chat on WhatsApp",foot:"Prices in DZD · Orders confirmed by phone",
 add:"Add to cart",sold:"Sold out",order:"Order this now",share:"Share",copied:"Link copied",related:"You may also like",newt:"NEW",
 cart_title:"YOUR CART",empty:"Your cart is empty.",coupon:"Coupon code",apply:"Apply",subtotal:"Subtotal",discount:"Discount",delivery:"Delivery",free:"Free",total:"Total",
 name:"Full name",phone:"Phone (05/06/07...)",wilaya:"Wilaya",commune:"Commune",select_com:"Choose your commune",address:"Street address",note:"Note (optional)",checkout:"Place order",
@@ -416,7 +418,7 @@ instock:"En stock uniquement",s_new:"Nouveautés",s_low:"Prix croissant",s_high:
 how:"Comment ça marche",st1t:"Choisissez",st1d:"Parcourez la boutique et ajoutez vos articles au panier.",st2t:"Passez commande",st2d:"Remplissez vos infos et validez. Nous vous appelons pour confirmer la livraison.",st3t:"Recevez et payez",st3d:"Recevez votre commande et payez à la livraison.",
 why:"Pourquoi AFFIRILHA",w1t:"58 wilayas",w1d:"Nous livrons partout en Algérie.",w2t:"Paiement à la livraison",w2d:"Vérifiez d'abord, payez ensuite.",w3t:"Nouveautés",w3d:"De nouveaux produits en continu.",w4t:"Vrai support",w4d:"Parlez à une vraie personne sur WhatsApp.",
 faq:"FAQ",q1:"Quel est le délai de livraison ?",a1:"En général 2 à 6 jours ouvrables selon la wilaya. Nous confirmons par téléphone.",q2:"Puis-je payer à la livraison ?",a2:"Oui, le paiement à la livraison est disponible partout.",q3:"Et si le produit ne correspond pas ?",a3:"Contactez-nous sur WhatsApp avec des photos, nous réglons ça.",q4:"Comment commander ?",a4:"Ajoutez au panier, remplissez vos infos puis Valider la commande.",
-contact:"Besoin d'aide ?",contact_d:"Écrivez-nous sur WhatsApp pour toute question ou commande en gros.",chat:"Discuter sur WhatsApp",foot:"Prix en DZD · Commandes confirmées par téléphone",
+contact:"Besoin d'aide ?",contact_d:"Une question, une commande en gros ? Écrivez-nous.",chat:"Discuter sur WhatsApp",foot:"Prix en DZD · Commandes confirmées par téléphone",
 add:"Ajouter au panier",sold:"Épuisé",order:"Commander maintenant",share:"Partager",copied:"Lien copié",related:"Vous aimerez aussi",newt:"NEW",
 cart_title:"VOTRE PANIER",empty:"Votre panier est vide.",coupon:"Code promo",apply:"Appliquer",subtotal:"Sous-total",discount:"Remise",delivery:"Livraison",free:"Gratuite",total:"Total",
 name:"Nom complet",phone:"Téléphone (05/06/07...)",wilaya:"Wilaya",commune:"Commune",select_com:"Choisissez votre commune",address:"Adresse (rue, quartier)",note:"Note (optionnel)",checkout:"Valider la commande",
@@ -428,26 +430,26 @@ instock:"المتوفر فقط",s_new:"الأحدث",s_low:"السعر: الأق
 how:"كيف تطلب",st1t:"اختر منتجاتك",st1d:"تصفح المتجر وأضف ما يعجبك إلى السلة.",st2t:"أرسل طلبك",st2d:"املأ بياناتك وأكّد الطلب. سنتصل بك لتأكيد موعد التوصيل.",st3t:"استلم وادفع",st3d:"استلم طلبك وادفع عند الاستلام.",
 why:"لماذا AFFIRILHA",w1t:"58 ولاية",w1d:"نوصّل إلى كل مناطق الجزائر.",w2t:"الدفع عند الاستلام",w2d:"عاين طلبك أولاً ثم ادفع.",w3t:"منتجات جديدة",w3d:"نضيف منتجات جديدة باستمرار.",w4t:"دعم حقيقي",w4d:"تحدث مع شخص حقيقي عبر واتساب.",
 faq:"أسئلة شائعة",q1:"كم تستغرق مدة التوصيل؟",a1:"عادة من 2 إلى 6 أيام عمل حسب ولايتك. نؤكد الموعد عبر الهاتف.",q2:"هل يمكنني الدفع عند الاستلام؟",a2:"نعم، متاح لجميع الولايات.",q3:"ماذا لو كان المنتج غير مطابق؟",a3:"راسلنا فوراً على واتساب مع صور وسنحل المشكلة.",q4:"كيف أطلب؟",a4:"أضف المنتجات إلى السلة، املأ بياناتك ثم اضغط تأكيد الطلب.",
-contact:"تحتاج مساعدة؟",contact_d:"راسلنا على واتساب لأي سؤال أو طلب بالجملة.",chat:"تحدث معنا على واتساب",foot:"الأسعار بالدينار · تأكيد الطلبات عبر الهاتف",
+contact:"تحتاج مساعدة؟",contact_d:"لديك سؤال أو طلب بالجملة؟ راسلنا.",chat:"تحدث معنا على واتساب",foot:"الأسعار بالدينار · تأكيد الطلبات عبر الهاتف",
 add:"أضف إلى السلة",sold:"نفد المخزون",order:"اطلب هذا الآن",share:"مشاركة",copied:"تم نسخ الرابط",related:"قد يعجبك أيضاً",newt:"جديد",
 cart_title:"سلّتك",empty:"السلة فارغة.",coupon:"كود الخصم",apply:"تطبيق",subtotal:"المجموع الفرعي",discount:"الخصم",delivery:"التوصيل",free:"مجاني",total:"الإجمالي",
 name:"الاسم الكامل",phone:"الهاتف (05/06/07...)",wilaya:"الولاية",commune:"البلدية",select_com:"اختر بلديتك",address:"العنوان (الشارع، الحي)",note:"ملاحظة (اختياري)",checkout:"تأكيد الطلب",
 e_name:"أدخل اسمك.",e_phone:"أدخل رقم هاتف جزائري صحيح.",e_wil:"اختر ولايتك.",e_com:"اختر بلديتك.",terms:"أوافق على <a href=\"legal.html#cgv\" target=\"_blank\">شروط البيع</a>",e_terms:"يرجى قبول الشروط.",e_addr:"أدخل عنوانك.",bad_cp:"كود غير صالح",ok_cp:"تم تطبيق الخصم",nowa:"رقم واتساب غير مضبوط بعد (shop/config.json).",sell:"🏪 بع معنا — افتح متجرك",all_stores:"كل المتاجر",page:"صفحة المنتج",done_t:"تم استلام طلبك!",done_d:"سنتصل بك أو نراسلك لتأكيد الطلب وموعد التوصيل.",done_wa:"مرحباً، بخصوص طلبي",close:"إغلاق",order_fail:"مشكلة في الاتصال. لم يُرسل طلبك، حاول مرة أخرى بعد لحظات.",nocat:"لم تتم مزامنة الكتالوج بعد."}
 };
 
-Object.assign(T.en,{all:"All",hero_l1:"Right products.",hero_l2:"Right prices.",hero_l3:"All over Algeria.",hero_sub:"Home, gadgets, car, beauty and more. Order in a minute, pay when it arrives.",hero_cta:"Shop now",hero_cta2:"How to order",
+Object.assign(T.en,{offers:"Send me new drops and offers (free, optional)",all:"All",hero_l1:"Right products.",hero_l2:"Right prices.",hero_l3:"All over Algeria.",hero_sub:"Home, gadgets, car, beauty and more. Order in a minute, pay when it arrives.",hero_cta:"Shop now",hero_cta2:"How to order",
 tr1t:"Delivered in 48–72 h",tr1d:"To all 58 wilayas. The fee shows before you order.",tr2t:"Pay on delivery",tr2d:"Nothing to pay in advance.",tr3t:"Check before you pay",tr3d:"Open the parcel in front of the courier.",tr4t:"A real person",tr4d:"Our team answers on WhatsApp.",
 nav_track:"Track order",f_track:"Track an order",f_help:"Help",f_legal:"Legal",f_contact:"Contact",f_terms:"Terms of sale",f_priv:"Privacy",f_ret:"Delivery & returns",f_about:"Good products at fair prices, delivered to your door anywhere in Algeria.",foot:"Prices in DZD · Delivery in 48–72 h · Cash on delivery",items:"products",
 st2d:"Fill in your details and confirm. We call you to confirm your order.",st3d:"Receive your parcel in 48–72 h, check it, then pay the courier.",
 q1:"How long does delivery take?",a1:"Usually 48 to 72 hours, to all 58 wilayas. We confirm by phone before shipping.",q2:"How much is delivery?",a2:"It depends on your wilaya. The exact fee shows in the cart before you confirm.",q3:"Can I pay on delivery?",a3:"Yes, it's the only payment method. You pay the courier in cash.",q4:"Can I check the parcel before paying?",a4:"Yes. Open it in front of the courier. If it's damaged or wrong, refuse it and message us.",q5:"Why do you call me after I order?",a5:"We confirm your order and address by phone before shipping. Keep your phone close.",q6:"How do I track my order?",a6:"Use the Track order page with your order number and phone number.",q7:"Can I cancel or change my order?",a7:"Yes, until it ships. Message us on WhatsApp with your order number.",q8:"Can I return a product?",a8:"If it's faulty or wrong, contact us within 48 hours of delivery with photos. See the delivery & returns page.",
 mq0:"DELIVERY 48–72 H",mq1:"CASH ON DELIVERY",mq2:"58 WILAYAS",mq3:"CHECK BEFORE YOU PAY"});
-Object.assign(T.fr,{all:"Tout",hero_l1:"Les bons produits.",hero_l2:"Les bons prix.",hero_l3:"Partout en Algérie.",hero_sub:"Maison, gadgets, auto, beauté et plus encore. Commandez en 1 minute, payez à la livraison.",hero_cta:"Voir les produits",hero_cta2:"Comment commander",
+Object.assign(T.fr,{offers:"Recevoir les nouveautés et offres (gratuit, facultatif)",all:"Tout",hero_l1:"Les bons produits.",hero_l2:"Les bons prix.",hero_l3:"Partout en Algérie.",hero_sub:"Maison, gadgets, auto, beauté et plus encore. Commandez en 1 minute, payez à la livraison.",hero_cta:"Voir les produits",hero_cta2:"Comment commander",
 tr1t:"Livré en 48 à 72 h",tr1d:"Dans les 58 wilayas. Les frais s'affichent avant de commander.",tr2t:"Payez à la livraison",tr2d:"Rien à payer à l'avance.",tr3t:"Vérifiez avant de payer",tr3d:"Ouvrez le colis devant le livreur.",tr4t:"Une vraie personne",tr4d:"Notre équipe vous répond sur WhatsApp.",
 nav_track:"Suivi de commande",f_track:"Suivre une commande",f_help:"Aide",f_legal:"Informations légales",f_contact:"Contact",f_terms:"Conditions de vente",f_priv:"Confidentialité",f_ret:"Livraison et retours",f_about:"De bons produits à prix justes, livrés chez vous partout en Algérie.",foot:"Prix en DZD · Livraison 48–72 h · Paiement à la livraison",items:"produits",
 st2d:"Remplissez vos infos et validez. Nous vous appelons pour confirmer votre commande.",st3d:"Recevez votre colis en 48 à 72 h, vérifiez-le, puis payez au livreur.",
 q1:"Quel est le délai de livraison ?",a1:"En général 48 à 72 heures, dans les 58 wilayas. Nous confirmons par téléphone avant l'expédition.",q2:"Combien coûte la livraison ?",a2:"Le tarif dépend de votre wilaya. Il s'affiche dans le panier avant de valider.",q3:"Puis-je payer à la livraison ?",a3:"Oui, c'est le seul mode de paiement. Vous payez en espèces au livreur.",q4:"Puis-je vérifier le colis avant de payer ?",a4:"Oui. Ouvrez-le devant le livreur. S'il est abîmé ou ne correspond pas, refusez-le et écrivez-nous.",q5:"Pourquoi m'appelez-vous après ma commande ?",a5:"Nous confirmons votre commande et votre adresse par téléphone avant l'expédition. Gardez votre téléphone à portée.",q6:"Comment suivre ma commande ?",a6:"Sur la page Suivi de commande, avec votre numéro de commande et votre téléphone.",q7:"Puis-je annuler ou modifier ma commande ?",a7:"Oui, tant qu'elle n'est pas expédiée. Écrivez-nous sur WhatsApp avec votre numéro de commande.",q8:"Puis-je retourner un produit ?",a8:"Si le produit est défectueux ou n'est pas le bon, contactez-nous dans les 48 h après la réception avec des photos. Voir la page Livraison et retours.",
 mq0:"LIVRAISON 48–72 H",mq1:"PAIEMENT À LA LIVRAISON",mq2:"58 WILAYAS",mq3:"VÉRIFIEZ AVANT DE PAYER"});
-Object.assign(T.ar,{all:"الكل",hero_l1:"منتجات جيدة.",hero_l2:"أسعار مناسبة.",hero_l3:"في كل الجزائر.",hero_sub:"للمنزل والسيارة والجمال والأجهزة وأكثر. اطلب في دقيقة وادفع عند الاستلام.",hero_cta:"تسوّق الآن",hero_cta2:"كيف تطلب",
+Object.assign(T.ar,{offers:"أريد استلام الجديد والعروض (مجاني واختياري)",all:"الكل",hero_l1:"منتجات جيدة.",hero_l2:"أسعار مناسبة.",hero_l3:"في كل الجزائر.",hero_sub:"للمنزل والسيارة والجمال والأجهزة وأكثر. اطلب في دقيقة وادفع عند الاستلام.",hero_cta:"تسوّق الآن",hero_cta2:"كيف تطلب",
 tr1t:"التوصيل خلال 48–72 ساعة",tr1d:"إلى 58 ولاية. سعر التوصيل يظهر قبل الطلب.",tr2t:"ادفع عند الاستلام",tr2d:"لا شيء تدفعه مسبقًا.",tr3t:"عاين قبل أن تدفع",tr3d:"افتح الطرد أمام الموزّع.",tr4t:"شخص حقيقي",tr4d:"فريقنا يرد عليك في واتساب.",
 nav_track:"تتبع طلب",f_track:"تتبع طلب",f_help:"مساعدة",f_legal:"قانوني",f_contact:"اتصل بنا",f_terms:"شروط البيع",f_priv:"الخصوصية",f_ret:"التوصيل والإرجاع",f_about:"منتجات جيدة بأسعار عادلة، نوصلها إلى بابك في كل الجزائر.",foot:"الأسعار بالدينار · التوصيل 48–72 ساعة · الدفع عند الاستلام",items:"منتج",
 st2d:"املأ بياناتك وأكّد الطلب. سنتصل بك لتأكيده.",st3d:"استلم طردك خلال 48–72 ساعة، عاينه ثم ادفع للموزّع.",
@@ -485,7 +487,7 @@ function applyLang(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   $$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
   $$("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
-  $("#cterms_l").innerHTML=t("terms");
+  $("#cterms_l").innerHTML=t("terms");$("#csub_l").textContent=t("offers");
   $$("#lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
   const cw=$("#cwil"),cur=cw.value;cw.innerHTML=`<option value="">${t("wilaya")}</option>`+WIL.map((w,i)=>`<option value="${String(i+1).padStart(2,"0")}">${String(i+1).padStart(2,"0")} - ${w}</option>`).join("");cw.value=cur;
   buildChips();render();drawCart();showStoreBanner();drawMq();drawFooter();
@@ -512,7 +514,7 @@ async function load(){
   PRODUCTS=await jget("./shop/products.json",[]);
   if(CFG.supabase&&CFG.supabase.url&&CFG.supabase.anon_key){
     SB.init(CFG.supabase.url,CFG.supabase.anon_key);
-    try{const rows=await SB.select("sp_products","select=*,suppliers(store_name,slug,whatsapp,delivery_fees,delivery_fee_default)&order=created_at.desc&limit=1000");
+    try{const rows=await SB.select("sp_products","select=*,suppliers(store_name,slug,delivery_fees,delivery_fee_default)&order=created_at.desc&limit=1000");
       PRODUCTS=PRODUCTS.concat(rows.map(r=>({id:r.id,source:"supplier",title:r.title,category:r.category||"Marketplace",price:r.price,image:(r.images||[])[0]||"",gallery:r.images||[],description:r.description||"",in_stock:r.in_stock,removed:false,first_seen:r.created_at,supplier:r.suppliers})))}catch(e){}
   }
   state.store=new URLSearchParams(location.search).get("store")||"";
@@ -520,7 +522,8 @@ async function load(){
   document.title=CFG.store_name+" — "+t("hero_l1").replace(/\.$/,"")+", "+t("hero_l3").replace(/\.$/,"").toLowerCase();
   if(CFG.announcement){$("#announce").hidden=false;$("#announce").textContent=CFG.announcement}
   $("#yr").textContent=new Date().getFullYear();
-  const wa=waLink("");$("#fab").href=wa;$("#waBig").href=wa;
+  const wa=waLink("");$("#fab").hidden=!wa;$("#waBig").hidden=!wa;if(wa){$("#fab").href=wa;$("#waBig").href=wa}
+  else if(CFG.contact_email){const b=$("#waBig");b.hidden=false;b.removeAttribute("data-i");b.href="mailto:"+CFG.contact_email;b.textContent=CFG.contact_email}else{const c=$("#waBig").closest("section");if(c)c.hidden=true}
   const s=CFG.socials||{};$("#soc").innerHTML=[["instagram","Instagram"],["facebook","Facebook"],["tiktok","TikTok"],["telegram","Telegram"]].filter(x=>s[x[0]]).map(x=>`<a href="${esc(s[x[0]])}" target="_blank" rel="noopener">${x[1]}</a>`).join("");
   initPixels();
   const c=LS.get("aff_cust","");try{const o=JSON.parse(c||"{}");$("#cname").value=o.n||"";$("#cphone").value=o.p||"";$("#caddr").value=o.a||"";setTimeout(()=>{if(o.w)$("#cwil").value=o.w;drawCommunes(o.c);drawCart()},0)}catch(e){}
@@ -528,7 +531,7 @@ async function load(){
   if(!PRODUCTS.length)$("#grid").innerHTML=`<div class="empty">${t("nocat")}</div>`;
   const pid=new URLSearchParams(location.search).get("p");if(pid)openProduct(pid);
 }
-function waLink(text){const n=(CFG.whatsapp||"").replace(/\D/g,"");return n?`https://wa.me/${n}${text?"?text="+encodeURIComponent(text):""}`:"#"}
+function waLink(text){const n=(CFG.whatsapp||"").replace(/\D/g,"");return n?`https://wa.me/${n}${text?"?text="+encodeURIComponent(text):""}`:""}
 
 
 /* category names in the chosen language */
@@ -677,14 +680,14 @@ function checkout(){
   const tot=totals();
   const lines=ids.map(id=>{const pr=PRODUCTS.find(x=>x.id==id);return `• ${titleOf(pr)} ×${cart[id]} — ${fmt((priceOf(pr)||0)*cart[id])}`});
   track("InitiateCheckout",{value:tot.total,currency:"DZD"});
-  const cust={n,p:$("#cphone").value,wn:$("#cwil").selectedOptions[0].textContent+" | "+com,a,note};
+  const cust={sub:$("#csub").checked,n,p:$("#cphone").value,wn:$("#cwil").selectedOptions[0].textContent+" | "+com,a,note};
   if(SB.ok)submitOrder(ids,tot,cust,lines);else{$("#err").textContent=t("order_fail")}
 }
 async function submitOrder(ids,tot,cust,lines){
   const btn=$("#checkout");btn.disabled=true;
   try{
     const items=ids.map(id=>{const p=PRODUCTS.find(x=>x.id==id);return{source:p.source==="supplier"?"supplier":"sawa9ly",ref:String(p.id),title:titleOf(p),qty:cart[id],price:priceOf(p)}});
-    const res=await SB.rpc("place_order",{payload:{name:cust.n,phone:cust.p,wilaya:cust.wn,address:cust.a,note:cust.note,delivery_fee:tot.fee,discount:tot.disc,src:SS.get("aff_src")||"",items}});
+    const res=await SB.rpc("place_order",{payload:{name:cust.n,phone:cust.p,wilaya:cust.wn,address:cust.a,note:cust.note,delivery_fee:tot.fee,discount:tot.disc,src:SS.get("aff_src")||"",subscribe:!!cust.sub,items}});
     track("Purchase",{value:res.total,currency:"DZD"});
     cart={};coupon=null;save();closeCart();showDone(res.order_id,res.total);
   }catch(e){

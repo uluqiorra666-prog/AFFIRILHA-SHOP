@@ -117,7 +117,7 @@ tr:hover td{background:#171717}
     <h1 class="graf">AFFIRILHA · OWNER</h1>
     <div class="tabs" id="tabs">
       <button class="tab on" data-t="overview">Overview</button><button class="tab" data-t="products">Products</button>
-      <button class="tab" data-t="orders">Orders</button><button class="tab" data-t="suppliers">Suppliers</button><button class="tab" data-t="settings">Settings</button><button class="tab" data-t="report">Report</button><button class="tab" data-t="activity">Activity</button>
+      <button class="tab" data-t="orders">Orders</button><button class="tab" data-t="suppliers">Suppliers</button><button class="tab" data-t="subs">Subscribers</button><button class="tab" data-t="settings">Settings</button><button class="tab" data-t="report">Report</button><button class="tab" data-t="activity">Activity</button>
     </div>
     <div class="sp"></div>
     <a class="btn sm" id="viewShop" target="_blank" rel="noopener">View shop ↗</a>
@@ -234,7 +234,7 @@ $("#syncNow").onclick=async()=>{
 
 /* ---------- views ---------- */
 $("#tabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;S.tab=b.dataset.t;$$(".tab").forEach(x=>x.classList.toggle("on",x===b));render()};
-function render(){({overview:vOverview,products:vProducts,orders:vOrders,suppliers:vSuppliers,settings:vSettings,report:vReport,activity:vActivity})[S.tab]()}
+function render(){({overview:vOverview,products:vProducts,orders:vOrders,suppliers:vSuppliers,subs:vSubs,settings:vSettings,report:vReport,activity:vActivity})[S.tab]()}
 
 const EVT={new:["🆕 New product","pk"],out_of_stock:["⛔ Out of stock","red"],back_in_stock:["✅ Back in stock","grn"],removed:["🗑 Removed","red"],relisted:["♻ Relisted","grn"],price_up:["📈 Supplier price up","yl"],price_down:["📉 Supplier price down","cy"]};
 const evRow=e=>{const x=EVT[e.type]||[e.type,""];return `<div class="ev"><span class="pill ${x[1]}">${x[0]}</span><span class="tt">${esc(e.title)} <span class="hint">#${e.id} ${esc(e.detail||"")}</span></span><small>${ago(e.t)}</small></div>`};
@@ -522,11 +522,11 @@ async function vReport(){
   $("#view").innerHTML='<p class="hint">Loading…</p>';
   if(!await sbReady())return;
   const days=+(S.rdays||30),since=new Date(Date.now()-days*864e5).toISOString();
-  let rows;try{rows=await SB.select("orders","select=id,created_at,total,delivery_fee,confirm_status,status,wilaya,src,order_items(source,qty,unit_price,base_cost,fulfil_status)&created_at=gte."+since+"&order=id.desc&limit=1000")}catch(e){$("#view").innerHTML='<div class="box">'+esc(e.message)+'</div>';return}
+  let rows;try{rows=await SB.select("orders","select=id,created_at,total,delivery_fee,confirm_status,status,wilaya,src,order_items(source,qty,unit_price,base_cost,commission,fulfil_status)&created_at=gte."+since+"&order=id.desc&limit=1000")}catch(e){$("#view").innerHTML='<div class="box">'+esc(e.message)+'</div>';return}
   const live=i=>!["cancelled","failed"].includes(i.fulfil_status);
   const real=rows.filter(o=>o.confirm_status!=="refused"&&o.status!=="cancelled");
-  let rev=0,profit=0,missing=0;
-  real.forEach(o=>o.order_items.filter(live).forEach(i=>{const line=i.unit_price*i.qty;rev+=line;if(i.source==="sawa9ly"){if(i.base_cost!=null)profit+=line-i.base_cost*i.qty;else missing++}else profit+=0}));
+  let rev=0,profit=0,missing=0,comm=0;
+  real.forEach(o=>o.order_items.filter(live).forEach(i=>{const line=i.unit_price*i.qty;rev+=line;if(i.source==="sawa9ly"){if(i.base_cost!=null)profit+=line-i.base_cost*i.qty;else missing++}else if(i.fulfil_status==="delivered")comm+=i.commission||0}));
   const failed=rows.filter(o=>o.order_items.some(i=>i.fulfil_status==="failed")).length;
   const refused=rows.filter(o=>o.confirm_status==="refused").length,conf=rows.filter(o=>o.confirm_status==="confirmed").length;
   const placed=rows.filter(o=>o.order_items.some(i=>i.source==="sawa9ly"&&["placed","confirmed","shipped","delivered"].includes(i.fulfil_status))).length;
@@ -542,6 +542,7 @@ async function vReport(){
    <div class="stat"><b>${refused}</b><span>Refused</span></div>
    <div class="stat ok"><b>${dz(rev)}</b><span>Product sales (without delivery)</span></div>
    <div class="stat ok"><b>${dz(profit)}</b><span>Estimated profit (Sawa9ly items)</span></div>
+   <div class="stat ok"><b>${dz(comm)}</b><span>Supplier commission (delivered)</span></div>
   </div>
   <div class="box"><p class="hint">Profit = your selling price − Sawa9ly cost, for items that are not cancelled/failed. It ignores delivery fees and returns, so treat it as an estimate.${missing?` ${missing} item(s) have no cost saved yet and are not counted.`:""}</p></div>
   <div class="two"><div class="box"><h3>Top wilayas</h3>${top.map(([w,n])=>`<div class="ev"><span class="tt">${esc(w)}</span><b>${n}</b></div>`).join("")||'<p class="hint">No data</p>'}</div>
@@ -551,13 +552,40 @@ async function vReport(){
 async function vSuppliers(){
   $("#view").innerHTML='<p class="hint">Loading…</p>';
   if(!await sbReady())return;
-  let rows;try{rows=await SB.select("suppliers","select=*,sp_products(count)&order=created_at.desc")}catch(e){$("#view").innerHTML='<div class="box">'+esc(e.message)+'</div>';return}
+  let rows,done=[],def=10;
+  try{rows=await SB.select("suppliers","select=*,sp_products(count)&order=created_at.desc")}catch(e){$("#view").innerHTML='<div class="box">'+esc(e.message)+'</div>';return}
+  try{done=await SB.select("order_items","select=supplier_id,qty,unit_price,commission&source=eq.supplier&fulfil_status=eq.delivered&limit=5000")}catch(e){}
+  try{const r=await SB.select("settings","select=value&key=eq.commission_percent");if(r[0]&&+r[0].value>=0)def=+r[0].value}catch(e){}
+  const by={};done.forEach(i=>{const b=by[i.supplier_id]||(by[i.supplier_id]={sales:0,com:0});b.sales+=i.unit_price*i.qty;b.com+=i.commission||0});
+  const tot=Object.values(by).reduce((a,b)=>({sales:a.sales+b.sales,com:a.com+b.com}),{sales:0,com:0});
   const base=siteBase();
-  $("#view").innerHTML=`<div class="box tw"><h3>Suppliers (${rows.length})</h3><table><thead><tr><th>Store</th><th>WhatsApp</th><th>Products</th><th>Status</th><th>Joined</th><th></th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td><b>${esc(r.store_name)}</b><br><small class="hint">${esc(r.slug)} · <a style="color:var(--cyan)" target="_blank" rel="noopener" href="${base}/?store=${esc(r.slug)}">open ↗</a></small></td><td>${esc(r.whatsapp||"")}</td>
-  <td>${(r.sp_products&&r.sp_products[0]&&r.sp_products[0].count)||0}</td><td><span class="pill ${r.status==="approved"?"grn":r.status==="pending"?"yl":"red"}">${r.status}</span></td><td class="hint">${new Date(r.created_at).toLocaleDateString()}</td>
-  <td>${r.status!=="approved"?`<button class="btn sm" data-sup="${r.id}" data-st="approved">Approve</button>`:""} ${r.status!=="suspended"?`<button class="btn sm red" data-sup="${r.id}" data-st="suspended">Suspend</button>`:""}</td></tr>`).join("")||'<tr><td colspan="6" class="hint">No suppliers have signed up yet. Share <b>'+base+'/supplier.html</b>.</td></tr>'}</tbody></table></div>`;
+  $("#view").innerHTML=`<div class="box"><h3>Commission</h3><p class="hint" style="margin:4px 0 10px">Suppliers keep the product price minus this commission on every <b>delivered</b> order. It is saved on each order when the customer orders, so changing it later only affects new orders. Suppliers must tick the agreement when they sign up.</p>
+  <div class="bar"><label style="margin:0">Default commission %</label><input id="cdef" type="number" min="0" max="60" step="0.5" value="${def}" style="max-width:90px"><button class="btn sm" id="cdef_s">Save</button>
+  <span class="hint">Delivered supplier sales: <b>${dz(tot.sales)}</b> · your commission: <b>${dz(tot.com)}</b></span></div></div>
+  <div class="box tw"><h3>Suppliers (${rows.length})</h3><table><thead><tr><th>Store</th><th>WhatsApp</th><th>Products</th><th>Status</th><th>Commission %</th><th>Delivered sales</th><th>Your commission</th><th>Joined</th><th></th></tr></thead><tbody>
+  ${rows.map(r=>{const d=by[r.id]||{sales:0,com:0};return `<tr><td><b>${esc(r.store_name)}</b><br><small class="hint">${esc(r.slug)} · <a style="color:var(--cyan)" target="_blank" rel="noopener" href="${base}/?store=${esc(r.slug)}">open ↗</a></small></td><td>${esc(r.whatsapp||"")}</td>
+  <td>${(r.sp_products&&r.sp_products[0]&&r.sp_products[0].count)||0}</td><td><span class="pill ${r.status==="approved"?"grn":r.status==="pending"?"yl":"red"}">${r.status}</span>${r.agreed_terms_at?"":' <span class="pill red">no agreement</span>'}</td>
+  <td><input data-pct="${r.id}" type="number" min="0" max="60" step="0.5" placeholder="${def}" value="${r.commission_percent==null?"":+r.commission_percent}" style="max-width:80px"></td>
+  <td>${dz(d.sales)}</td><td>${dz(d.com)}</td><td class="hint">${new Date(r.created_at).toLocaleDateString()}</td>
+  <td>${r.status!=="approved"?`<button class="btn sm" data-sup="${r.id}" data-st="approved">Approve</button>`:""} ${r.status!=="suspended"?`<button class="btn sm red" data-sup="${r.id}" data-st="suspended">Suspend</button>`:""}</td></tr>`}).join("")||'<tr><td colspan="9" class="hint">No suppliers have signed up yet. Share <b>'+base+'/supplier.html</b>.</td></tr>'}</tbody></table></div>`;
+  $("#cdef_s").onclick=async()=>{const v=+$("#cdef").value;if(!(v>=0&&v<=60))return toast("Between 0 and 60",true);try{await SB.update("settings","key=eq.commission_percent",{value:v});toast("Default commission saved ✓")}catch(e){toast(e.message,true)}};
+  $("#view").onchange=async e=>{const i=e.target.closest("[data-pct]");if(!i)return;const v=i.value===""?null:+i.value;if(v!==null&&!(v>=0&&v<=60))return toast("Between 0 and 60",true);
+    try{await SB.update("suppliers","id=eq."+i.dataset.pct,{commission_percent:v});toast(v===null?"Uses the default now ✓":"Commission saved ✓")}catch(err){toast(err.message,true)}};
   $("#view").onclick=async e=>{const b=e.target.closest("[data-sup]");if(!b)return;try{await SB.update("suppliers","id=eq."+b.dataset.sup,{status:b.dataset.st});toast("Updated ✓ — their products appear on the shop within seconds");vSuppliers()}catch(err){toast(err.message,true)}};
+}
+/* ---------- subscribers (customers who ticked "send me offers") ---------- */
+async function vSubs(){
+  $("#view").innerHTML='<p class="hint">Loading…</p>';
+  if(!await sbReady())return;
+  let rows;try{rows=await SB.select("subscribers","select=*&order=created_at.desc&limit=5000")}catch(e){$("#view").innerHTML='<div class="box">'+esc(e.message)+' — run update_4.sql in Supabase first.</div>';return}
+  const on=rows.filter(r=>r.active);
+  $("#view").innerHTML=`<div class="box"><h3>Subscribers: ${on.length} active</h3><p class="hint" style="margin:4px 0 10px">Free members who ticked <b>“Send me new drops and offers”</b> (optional) when ordering, or in their account. Only message the active ones. Paid offers can be added later: each subscriber already has a plan field.</p>
+  <div class="bar"><button class="btn sm" id="sc_copy">Copy phone numbers</button><button class="btn sm" id="sc_csv">Download CSV</button></div></div>
+  <div class="box tw"><table><thead><tr><th>Name</th><th>Phone</th><th>Plan</th><th>From</th><th>Joined</th><th>Status</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${esc(r.name||"")}</td><td>0${esc(r.phone)}</td><td>${esc(r.plan)}</td><td class="hint">${esc(r.source||"")}</td><td class="hint">${new Date(r.created_at).toLocaleDateString()}</td><td><span class="pill ${r.active?"grn":"red"}">${r.active?"active":"stopped"}</span></td></tr>`).join("")||'<tr><td colspan="6" class="hint">Nobody yet.</td></tr>'}</tbody></table></div>`;
+  $("#sc_copy").onclick=()=>navigator.clipboard.writeText(on.map(r=>"0"+r.phone).join("\n")).then(()=>toast("Copied "+on.length+" numbers"));
+  $("#sc_csv").onclick=()=>{const csv="name,phone,plan,source,joined,active\n"+rows.map(r=>[r.name,"0"+r.phone,r.plan,r.source,r.created_at,r.active].map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="affirilha-subscribers.csv";a.click()};
 }
 
 start();

@@ -63,6 +63,7 @@ main{max-width:1100px;margin:auto;padding:20px 18px}
   <label>Store link name (letters, numbers, dashes)</label><input id="o_slug" maxlength="40" placeholder="lamp-house">
   <label>WhatsApp number (213XXXXXXXXX)</label><input id="o_wa" inputmode="tel">
   <label>About your store (optional)</label><textarea id="o_bio"></textarea>
+  <label class="chk"><input type="checkbox" id="o_terms"><span>I agree that AFFIRILHA keeps a commission of <b id="o_rate">10</b>% of the product price on every <b>delivered</b> order (delivery fees are not included). My Earnings tab shows what I sold and what I get.</span></label>
   <button class="btn pri" id="o_go" style="width:100%;padding:12px;margin-top:16px">Create my store</button>
   <p style="margin-top:12px"><button class="hint" id="o_out" style="text-decoration:underline">Log out</button></p>
 </div>
@@ -70,7 +71,7 @@ main{max-width:1100px;margin:auto;padding:20px 18px}
 <div id="app" hidden>
   <header><div class="top">
     <h1 class="graf" id="h_name" style="font-size:1.2rem"></h1>
-    <button class="tab on" data-t="products">Products</button><button class="tab" data-t="orders">Orders</button><button class="tab" data-t="delivery">Delivery fees</button><button class="tab" data-t="store">My store</button>
+    <button class="tab on" data-t="products">Products</button><button class="tab" data-t="orders">Orders</button><button class="tab" data-t="earn">Earnings</button><button class="tab" data-t="delivery">Delivery fees</button><button class="tab" data-t="store">My store</button>
     <div class="sp"></div><a class="btn sm" id="h_view" target="_blank" rel="noopener">View my store ↗</a><button class="btn sm red" id="h_out">Log out</button>
   </div></header>
   <main id="view"></main>
@@ -106,7 +107,10 @@ $("#a_go").onclick=async()=>{
     await afterLogin();
   }catch(e){toast(e.message,true)}finally{b.disabled=false}
 };
+let RATE=10;
+async function loadRate(){try{const r=await SB.rpc("commission_rate",{});if(+r>=0)RATE=+r}catch(e){}$("#o_rate").textContent=RATE}
 async function afterLogin(){
+  await loadRate();
   const rows=await SB.select("suppliers","select=*&id=eq."+SB.user().id);
   if(!rows.length){show("onb");return}
   ME=rows[0];await loadData();show("app");$("#h_name").textContent=ME.store_name;$("#h_view").href=base+"?store="+ME.slug;render();
@@ -116,8 +120,8 @@ $("#o_slug").oninput=e=>{e.target.dataset.touched=1;e.target.value=slugify(e.tar
 $("#o_go").onclick=async()=>{
   const name=$("#o_name").value.trim(),slug=$("#o_slug").value.trim(),wa=$("#o_wa").value.replace(/\D/g,"");
   if(name.length<2)return toast("Enter a store name",true);if(!/^[a-z0-9-]{3,40}$/.test(slug))return toast("Store link: 3-40 letters, numbers or dashes",true);
-  if(wa.length<9)return toast("Enter your WhatsApp number",true);
-  try{await SB.insert("suppliers",{id:SB.user().id,store_name:name,slug,whatsapp:wa,bio:$("#o_bio").value.trim()});await afterLogin();toast("Store created ✓")}
+  if(wa.length<9)return toast("Enter your WhatsApp number",true);if(!$("#o_terms").checked)return toast("Tick the box to accept the commission",true);
+  try{await SB.insert("suppliers",{id:SB.user().id,store_name:name,slug,whatsapp:wa,bio:$("#o_bio").value.trim(),agreed_terms_at:new Date().toISOString()});await afterLogin();toast("Store created ✓")}
   catch(e){toast(/duplicate|unique/i.test(e.message)?"That store link is taken, choose another":e.message,true)}
 };
 const logout=()=>{SB.signOut();location.reload()};$("#o_out").onclick=logout;$("#h_out").onclick=logout;
@@ -126,12 +130,12 @@ $$(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;$$(".tab").forEach(x=>x.cla
 async function loadData(){
   [PRODS,ITEMS]=await Promise.all([
     SB.select("sp_products","select=*&supplier_id=eq."+ME.id+"&order=created_at.desc"),
-    SB.select("order_items","select=*,orders(customer_name,phone,wilaya,address,note,created_at)&supplier_id=eq."+ME.id+"&order=id.desc&limit=200")]);
+    SB.select("order_items","select=*,orders(customer_name,phone,wilaya,address,note,created_at)&supplier_id=eq."+ME.id+"&order=id.desc&limit=500")]);
 }
 function render(){
   const st={pending:["pending","⏳ Your store is waiting for approval. You can add products now, they go live on the shop as soon as you are approved."],suspended:["suspended","⛔ Your store is suspended. Contact the shop owner."],approved:["ok","✅ Your store is live."]}[ME.status];
   $("#view").innerHTML=`<div class="banner ${st[0]}">${st[1]}</div><div id="inner"></div>`;
-  ({products:vProducts,orders:vOrders,delivery:vDelivery,store:vStore})[tab]();
+  ({products:vProducts,orders:vOrders,earn:vEarn,delivery:vDelivery,store:vStore})[tab]();
 }
 /* ---------- products ---------- */
 function vProducts(){
@@ -207,10 +211,21 @@ const ST={pending:["New","y"],confirmed:["Confirmed","c"],shipped:["Shipped","c"
 function vOrders(){
   $("#inner").innerHTML=ITEMS.length?ITEMS.map(i=>{const o=i.orders||{},s=ST[i.fulfil_status]||[i.fulfil_status,""],ph=String(o.phone||"").replace(/\D/g,"").replace(/^0/,"213");
     return `<div class="box"><div class="ord">
-    <div><b>${esc(i.title)}</b> × ${i.qty}<br><small>${fmt(i.unit_price*i.qty)} · order #${i.order_id} · ${new Date(o.created_at).toLocaleString()}</small><br><span class="pill ${s[1]}">${s[0]}</span></div>
+    <div><b>${esc(i.title)}</b> × ${i.qty}<br><small>${fmt(i.unit_price*i.qty)} · you get ${fmt(i.unit_price*i.qty-(i.commission||0))} after ${fmt(i.commission||0)} commission · order #${i.order_id} · ${new Date(o.created_at).toLocaleString()}</small><br><span class="pill ${s[1]}">${s[0]}</span></div>
     <div><b>${esc(o.customer_name)}</b><br><small>📞 ${esc(o.phone)}<br>📍 ${esc(o.wilaya)}<br>🏠 ${esc(o.address)}${o.note?"<br>📝 "+esc(o.note):""}</small></div>
     <div class="row"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${ph}">💬 WhatsApp</a>
     ${["confirmed","shipped","delivered","cancelled"].filter(x=>x!==i.fulfil_status).map(x=>`<button class="btn sm ${x==="cancelled"?"red":""}" data-item="${i.id}" data-status="${x}">${ST[x][0]}</button>`).join("")}</div></div></div>`}).join(""):'<p class="hint">No orders yet. Share your product links to get your first one!</p>';
+}
+/* ---------- earnings ---------- */
+function vEarn(){
+  const sum=(f)=>ITEMS.filter(f).reduce((a,i)=>({sales:a.sales+i.unit_price*i.qty,com:a.com+(i.commission||0),n:a.n+1}),{sales:0,com:0,n:0});
+  const d=sum(i=>i.fulfil_status==="delivered"),p=sum(i=>["pending","confirmed","shipped"].includes(i.fulfil_status));
+  $("#inner").innerHTML=`<div class="box" style="max-width:640px"><h3>Your earnings</h3>
+  <p class="hint" style="margin:6px 0 14px">AFFIRILHA keeps <b>${RATE}%</b> of the product price on each <b>delivered</b> order. Delivery fees are not counted. Mark an order as <b>Delivered</b> in the Orders tab when the customer received it.</p>
+  <div class="two"><div class="box" style="margin:0"><small class="hint">Delivered (${d.n} orders)</small><div class="price" style="font-size:1.5rem">${fmt(d.sales)}</div><small class="hint">Commission ${fmt(d.com)}</small></div>
+  <div class="box" style="margin:0"><small class="hint">You get (delivered)</small><div class="price" style="font-size:1.5rem">${fmt(d.sales-d.com)}</div></div></div>
+  <div class="box" style="margin:12px 0 0"><small class="hint">On the way (${p.n} orders, not delivered yet)</small><div><b>${fmt(p.sales)}</b> sales · you would get <b>${fmt(p.sales-p.com)}</b></div></div>
+  <p class="hint" style="margin-top:12px">Shows your latest 500 orders. How and when you are paid is agreed directly with the shop owner.</p></div>`;
 }
 const WIL=["Adrar","Chlef","Laghouat","Oum El Bouaghi","Batna","Béjaïa","Biskra","Béchar","Blida","Bouira","Tamanrasset","Tébessa","Tlemcen","Tiaret","Tizi Ouzou","Alger","Djelfa","Jijel","Sétif","Saïda","Skikda","Sidi Bel Abbès","Annaba","Guelma","Constantine","Médéa","Mostaganem","M'Sila","Mascara","Ouargla","Oran","El Bayadh","Illizi","Bordj Bou Arréridj","Boumerdès","El Tarf","Tindouf","Tissemsilt","El Oued","Khenchela","Souk Ahras","Tipaza","Mila","Aïn Defla","Naâma","Aïn Témouchent","Ghardaïa","Relizane","Timimoun","Bordj Badji Mokhtar","Ouled Djellal","Béni Abbès","In Salah","In Guezzam","Touggourt","Djanet","El M'Ghair","El Meniaa"];
 /* ---------- delivery fees ---------- */
@@ -235,7 +250,7 @@ function vDelivery(){
 function vStore(){
   $("#inner").innerHTML=`<div class="box" style="max-width:560px"><label>Store name</label><input id="s_name" value="${esc(ME.store_name)}" maxlength="60">
   <label>WhatsApp number</label><input id="s_wa" value="${esc(ME.whatsapp||"")}"><label>About</label><textarea id="s_bio">${esc(ME.bio||"")}</textarea>
-  <label>Your store link</label><div class="lnk"><input readonly value="${base}?store=${ME.slug}"><button class="btn sm" data-copy="${base}?store=${ME.slug}">Copy</button></div>
+  <label>Commission</label><input readonly value="${RATE}% of the product price, on delivered orders"><label>Your store link</label><div class="lnk"><input readonly value="${base}?store=${ME.slug}"><button class="btn sm" data-copy="${base}?store=${ME.slug}">Copy</button></div>
   <button class="btn pri" id="s_save" style="margin-top:14px">Save</button></div>`;
   $("#s_save").onclick=async()=>{try{[ME]=await SB.update("suppliers","id=eq."+ME.id,{store_name:$("#s_name").value.trim(),whatsapp:$("#s_wa").value.replace(/\D/g,""),bio:$("#s_bio").value.trim()});$("#h_name").textContent=ME.store_name;toast("Saved ✓")}catch(e){toast(e.message,true)}};
 }

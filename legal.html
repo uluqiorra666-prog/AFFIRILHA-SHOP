@@ -70,6 +70,6 @@ function draw(){const t=T[lang];document.documentElement.lang=lang;document.body
  document.getElementById("body").innerHTML=t[tab];document.getElementById("note").textContent=t.note}
 document.getElementById("lang").onclick=e=>{if(e.target.dataset.l){lang=e.target.dataset.l;draw()}};
 document.getElementById("tabs").onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;history.replaceState(0,"","#"+tab);draw()}};
-fetch("shop/config.json?"+Date.now()).then(r=>r.json()).then(c=>{L={...L,...(c.legal||{})};if(!L.business_name)L.business_name=c.store_name||"AFFIRILHA";if(!L.phone)L.phone=c.whatsapp?"+"+String(c.whatsapp).replace(/\D/g,""):"";draw()}).catch(draw);
+fetch("shop/config.json?"+Date.now()).then(r=>r.json()).then(c=>{L={...L,...(c.legal||{})};if(!L.business_name)L.business_name=c.store_name||"AFFIRILHA";draw()}).catch(draw);
 draw();
 </script></div></body></html>
