@@ -250,8 +250,14 @@ function vDelivery(){
 function vStore(){
   $("#inner").innerHTML=`<div class="box" style="max-width:560px"><label>Store name</label><input id="s_name" value="${esc(ME.store_name)}" maxlength="60">
   <label>WhatsApp number</label><input id="s_wa" value="${esc(ME.whatsapp||"")}"><label>About</label><textarea id="s_bio">${esc(ME.bio||"")}</textarea>
+  <label>Store logo (small, shown on your product cards)</label>
+  <div style="display:flex;gap:12px;align-items:center"><img id="s_logo_img" alt="" style="width:56px;height:56px;border-radius:12px;object-fit:cover;background:#1a1a1a;${ME.logo_url?"":"display:none"}" src="${esc(ME.logo_url||"")}">
+  <input type="file" id="s_logo" accept="image/*"><button class="btn sm" id="s_logo_rm" ${ME.logo_url?"":"hidden"}>Remove</button></div>
   <label>Commission</label><input readonly value="${RATE}% of the product price, on delivered orders"><label>Your store link</label><div class="lnk"><input readonly value="${base}?store=${ME.slug}"><button class="btn sm" data-copy="${base}?store=${ME.slug}">Copy</button></div>
   <button class="btn pri" id="s_save" style="margin-top:14px">Save</button></div>`;
+  $("#s_logo").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast("Uploading…");const blob=await compress(f);const u=await SB.uploadImage("product-images",`${ME.id}/logo-${Date.now()}.jpg`,blob);
+    [ME]=await SB.update("suppliers","id=eq."+ME.id,{logo_url:u});$("#s_logo_img").src=u;$("#s_logo_img").style.display="";$("#s_logo_rm").hidden=false;toast("Logo saved ✓")}catch(err){toast(err.message,true)}};
+  $("#s_logo_rm").onclick=async()=>{try{[ME]=await SB.update("suppliers","id=eq."+ME.id,{logo_url:""});$("#s_logo_img").style.display="none";$("#s_logo_rm").hidden=true;toast("Logo removed")}catch(err){toast(err.message,true)}};
   $("#s_save").onclick=async()=>{try{[ME]=await SB.update("suppliers","id=eq."+ME.id,{store_name:$("#s_name").value.trim(),whatsapp:$("#s_wa").value.replace(/\D/g,""),bio:$("#s_bio").value.trim()});$("#h_name").textContent=ME.store_name;toast("Saved ✓")}catch(e){toast(e.message,true)}};
 }
 document.addEventListener("click",e=>{const c=e.target.closest("#inner [data-copy]");if(c)navigator.clipboard.writeText(c.dataset.copy).then(()=>toast("Copied"))});

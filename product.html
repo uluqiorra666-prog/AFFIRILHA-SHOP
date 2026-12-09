@@ -78,11 +78,11 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(
 const SS={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 const WIL=["Adrar","Chlef","Laghouat","Oum El Bouaghi","Batna","Béjaïa","Biskra","Béchar","Blida","Bouira","Tamanrasset","Tébessa","Tlemcen","Tiaret","Tizi Ouzou","Alger","Djelfa","Jijel","Sétif","Saïda","Skikda","Sidi Bel Abbès","Annaba","Guelma","Constantine","Médéa","Mostaganem","M'Sila","Mascara","Ouargla","Oran","El Bayadh","Illizi","Bordj Bou Arréridj","Boumerdès","El Tarf","Tindouf","Tissemsilt","El Oued","Khenchela","Souk Ahras","Tipaza","Mila","Aïn Defla","Naâma","Aïn Témouchent","Ghardaïa","Relizane","Timimoun","Bordj Badji Mokhtar","Ouled Djellal","Béni Abbès","In Salah","In Guezzam","Touggourt","Djanet","El M'Ghair","El Meniaa"];
 const T={
-en:{offers:"Send me new drops and offers (free, optional)",shop:"Shop",order_now:"Order now",in:"In stock",out:"Sold out",cod:"Cash on delivery",p1:"Delivered in 48–72 h",p2:"Pay when you receive",p3:"Check before paying",p4:"Customer support",form:"Order in 30 seconds",qty:"Quantity",name:"Full name",phone:"Phone (05/06/07...)",wil:"Wilaya",addr:"Street address",com:"Commune",selcom:"Choose your commune",e_com:"Choose your commune.",terms:"I accept the <a href=\"legal.html#cgv\" target=\"_blank\">terms of sale</a>",e_terms:"Please accept the terms.",note:"Note (optional)",sub:"Subtotal",del:"Delivery",free:"Free",tot:"Total",
+en:{recby:"Recommended by",offers:"Send me new drops and offers (free, optional)",shop:"Shop",order_now:"Order now",in:"In stock",out:"Sold out",cod:"Cash on delivery",p1:"Delivered in 48–72 h",p2:"Pay when you receive",p3:"Check before paying",p4:"Customer support",form:"Order in 30 seconds",qty:"Quantity",name:"Full name",phone:"Phone (05/06/07...)",wil:"Wilaya",addr:"Street address",com:"Commune",selcom:"Choose your commune",e_com:"Choose your commune.",terms:"I accept the <a href=\"legal.html#cgv\" target=\"_blank\">terms of sale</a>",e_terms:"Please accept the terms.",note:"Note (optional)",sub:"Subtotal",del:"Delivery",free:"Free",tot:"Total",
 e_name:"Enter your name.",e_phone:"Enter a valid Algerian phone number.",e_wil:"Choose your wilaya.",e_addr:"Enter your address.",done:"Order received!",done_d:"We will call or message you to confirm your order and delivery time.",chat:"Chat on WhatsApp",hello:"Hello, about my order",sold_by:"Sold by",faq:"Questions",q1:"How long does delivery take?",a1:"Usually 2–6 working days depending on your wilaya.",q2:"Do I pay now?",a2:"No. You pay in cash when you receive your order.",q3:"What if I have a problem?",a3:"Message us on WhatsApp and we will fix it.",nf:"Product not found.",fail:"Connection problem. Your order was not sent, please try again in a moment.",more:"More products"},
-fr:{offers:"Recevoir les nouveautés et offres (gratuit, facultatif)",shop:"Boutique",order_now:"Commander",in:"En stock",out:"Épuisé",cod:"Paiement à la livraison",p1:"Livré en 48–72 h",p2:"Payez à la réception",p3:"Vérifiez avant de payer",p4:"Support client",form:"Commandez en 30 secondes",qty:"Quantité",name:"Nom complet",phone:"Téléphone (05/06/07...)",wil:"Wilaya",addr:"Adresse (rue, quartier)",com:"Commune",selcom:"Choisissez votre commune",e_com:"Choisissez votre commune.",terms:"J'accepte les <a href=\"legal.html#cgv\" target=\"_blank\">conditions de vente</a>",e_terms:"Veuillez accepter les conditions.",note:"Note (optionnel)",sub:"Sous-total",del:"Livraison",free:"Gratuite",tot:"Total",
+fr:{recby:"Recommandé par",offers:"Recevoir les nouveautés et offres (gratuit, facultatif)",shop:"Boutique",order_now:"Commander",in:"En stock",out:"Épuisé",cod:"Paiement à la livraison",p1:"Livré en 48–72 h",p2:"Payez à la réception",p3:"Vérifiez avant de payer",p4:"Support client",form:"Commandez en 30 secondes",qty:"Quantité",name:"Nom complet",phone:"Téléphone (05/06/07...)",wil:"Wilaya",addr:"Adresse (rue, quartier)",com:"Commune",selcom:"Choisissez votre commune",e_com:"Choisissez votre commune.",terms:"J'accepte les <a href=\"legal.html#cgv\" target=\"_blank\">conditions de vente</a>",e_terms:"Veuillez accepter les conditions.",note:"Note (optionnel)",sub:"Sous-total",del:"Livraison",free:"Gratuite",tot:"Total",
 e_name:"Entrez votre nom.",e_phone:"Numéro algérien invalide.",e_wil:"Choisissez votre wilaya.",e_addr:"Entrez votre adresse.",done:"Commande reçue !",done_d:"Nous vous contacterons pour confirmer la commande et la livraison.",chat:"Discuter sur WhatsApp",hello:"Bonjour, à propos de ma commande",sold_by:"Vendu par",faq:"Questions",q1:"Quel est le délai de livraison ?",a1:"En général 2 à 6 jours ouvrables selon la wilaya.",q2:"Je paie maintenant ?",a2:"Non. Vous payez en espèces à la réception.",q3:"Et en cas de problème ?",a3:"Écrivez-nous sur WhatsApp, nous réglons ça.",nf:"Produit introuvable.",fail:"Problème de connexion. Votre commande n'a pas été envoyée, réessayez dans un instant.",more:"Plus de produits"},
-ar:{offers:"أريد استلام الجديد والعروض (مجاني واختياري)",shop:"المتجر",order_now:"اطلب الآن",in:"متوفر",out:"نفد المخزون",cod:"الدفع عند الاستلام",p1:"التوصيل خلال 48–72 ساعة",p2:"ادفع عند الاستلام",p3:"عاين قبل أن تدفع",p4:"دعم العملاء",form:"اطلب في 30 ثانية",qty:"الكمية",name:"الاسم الكامل",phone:"الهاتف (05/06/07...)",wil:"الولاية",addr:"العنوان (الشارع، الحي)",com:"البلدية",selcom:"اختر بلديتك",e_com:"اختر بلديتك.",terms:"أوافق على <a href=\"legal.html#cgv\" target=\"_blank\">شروط البيع</a>",e_terms:"يرجى قبول الشروط.",note:"ملاحظة (اختياري)",sub:"المجموع الفرعي",del:"التوصيل",free:"مجاني",tot:"الإجمالي",
+ar:{recby:"موصى به من",offers:"أريد استلام الجديد والعروض (مجاني واختياري)",shop:"المتجر",order_now:"اطلب الآن",in:"متوفر",out:"نفد المخزون",cod:"الدفع عند الاستلام",p1:"التوصيل خلال 48–72 ساعة",p2:"ادفع عند الاستلام",p3:"عاين قبل أن تدفع",p4:"دعم العملاء",form:"اطلب في 30 ثانية",qty:"الكمية",name:"الاسم الكامل",phone:"الهاتف (05/06/07...)",wil:"الولاية",addr:"العنوان (الشارع، الحي)",com:"البلدية",selcom:"اختر بلديتك",e_com:"اختر بلديتك.",terms:"أوافق على <a href=\"legal.html#cgv\" target=\"_blank\">شروط البيع</a>",e_terms:"يرجى قبول الشروط.",note:"ملاحظة (اختياري)",sub:"المجموع الفرعي",del:"التوصيل",free:"مجاني",tot:"الإجمالي",
 e_name:"أدخل اسمك.",e_phone:"أدخل رقم هاتف جزائري صحيح.",e_wil:"اختر ولايتك.",e_addr:"أدخل عنوانك.",done:"تم استلام طلبك!",done_d:"سنتصل بك أو نراسلك لتأكيد الطلب وموعد التوصيل.",chat:"تحدث معنا على واتساب",hello:"مرحباً، بخصوص طلبي",sold_by:"البائع",faq:"أسئلة",q1:"كم تستغرق مدة التوصيل؟",a1:"عادة من 2 إلى 6 أيام عمل حسب ولايتك.",q2:"هل أدفع الآن؟",a2:"لا. تدفع نقداً عند استلام طلبك.",q3:"ماذا لو واجهت مشكلة؟",a3:"راسلنا على واتساب وسنحلها.",nf:"المنتج غير موجود.",fail:"مشكلة في الاتصال. لم يُرسل طلبك، حاول مرة أخرى بعد لحظات.",more:"المزيد من المنتجات"}};
 let lang=LS.get("aff_lang",(navigator.language||"en").slice(0,2));if(!T[lang])lang="en";
 const t=k=>T[lang][k]??T.en[k]??k;
@@ -90,6 +90,7 @@ const fmt=n=>n==null?"—":Number(n).toLocaleString("fr-FR").replace(/ | /g,"
 let CFG={store_name:"AFFIRILHA",whatsapp:"",markup_percent:0,markup_flat:0,round_to:50,delivery_fee:600,free_shipping_over:0,delivery_fees:{},pixel:{}};
 let OV={},P=null,qty=1,done=null;
 
+let LK=null;const MK=()=>LK&&LK.markup>0?+LK.markup:0;
 function priceOf(p){
   if(p.source==="supplier")return p.price;
   const o=OV[p.id]||{};
@@ -126,10 +127,12 @@ async function load(){
     if(P&&OV[P.id]&&OV[P.id].title)P={...P,title:OV[P.id].title};
   }else if(id&&CFG.supabase&&CFG.supabase.url){
     SB.init(CFG.supabase.url,CFG.supabase.anon_key);
-    try{const r=await SB.select("sp_products","select=*,suppliers(store_name,slug,delivery_fees,delivery_fee_default)&id=eq."+encodeURIComponent(id));
+    try{const r=await SB.select("sp_products","select=*,suppliers(store_name,slug,logo_url,delivery_fees,delivery_fee_default)&id=eq."+encodeURIComponent(id));
       if(r[0])P={id:r[0].id,source:"supplier",title:r[0].title,category:r[0].category,price:r[0].price,image:(r[0].images||[])[0]||"",gallery:r[0].images||[],description:r[0].description||"",in_stock:r[0].in_stock,supplier:r[0].suppliers}}catch(e){}
   }
   if(CFG.supabase&&CFG.supabase.url)SB.init(CFG.supabase.url,CFG.supabase.anon_key);
+  const lc=(q.get("l")||"").replace(/[^a-z0-9]/gi,"").slice(0,12);
+  if(lc&&P&&SB.ok){try{const l=await SB.rpc("get_link",{p_code:lc});if(l&&String(l.ref)===String(P.id)&&l.source===(P.source==="supplier"?"supplier":"sawa9ly")){LK=Object.assign(l,{code:lc})}}catch(e){}}
   draw();
   if(P)track("ViewContent",{content_ids:[String(P.id)],content_name:P.title,value:priceOf(P),currency:"DZD"});
 }
@@ -151,7 +154,7 @@ function draw(){
   const app=$("#app");
   if(!P){app.innerHTML=`<div class="notfound"><p>${t("nf")}</p><p style="margin-top:14px"><a class="shopbtn" href="./">${t("shop")}</a></p></div>`;$("#sticky").style.display="none";return}
   document.title=P.title+" — "+CFG.store_name;
-  const g=(P.gallery&&P.gallery.length)?P.gallery:[P.image],price=priceOf(P),sub=price*qty;
+  const g=(P.gallery&&P.gallery.length)?P.gallery:[P.image],price=priceOf(P)+MK(),sub=price*qty;
   if(done){app.innerHTML=`<div class="done" style="grid-column:1/-1;max-width:480px;margin:40px auto"><div style="font-size:3.5rem">✅</div><h3 class="graf">${t("done")}</h3><p style="margin:8px 0"><b class="price" style="font-size:1.3rem">#${done.id}</b> · ${fmt(done.total)}</p><p style="color:var(--muted);line-height:1.6">${t("done_d")}</p><a class="cta" href="./" style="background:none;border:1px solid var(--line);color:var(--text)">${t("more")}</a></div>`;$("#sticky").style.display="none";return}
   const keep=app.querySelector("#f_name")?{n:$("#f_name").value,p:$("#f_phone").value,w:$("#f_wil").value,a:$("#f_addr").value,no:$("#f_note").value,c:($("#f_com").hidden?$("#f_comt").value:$("#f_com").value)}:null;
   const saved=keep||(()=>{try{return JSON.parse(LS.get("aff_land","{}"))}catch(e){return{}}})();
@@ -159,8 +162,9 @@ function draw(){
   <section><div class="main"><img id="mainimg" src="${imgSrc(g[0])}" alt="${esc(P.title)}"></div>
     ${g.length>1?`<div class="thumbs">${g.map((s,i)=>`<img class="${i?"":"on"}" src="${imgSrc(s)}" data-src="${esc(s)}">`).join("")}</div>`:""}</section>
   <section>
-    ${P.supplier?`<a class="badge" href="./?store=${esc(P.supplier.slug)}">🏪 ${t("sold_by")} ${esc(P.supplier.store_name)}</a>`:""}
+    ${P.supplier?`<a class="badge" href="./?store=${esc(P.supplier.slug)}" style="display:inline-flex;align-items:center;gap:6px">${P.supplier.logo_url?`<img src="${esc(P.supplier.logo_url)}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover">`:"🏪"} ${t("sold_by")} ${esc(P.supplier.store_name)}</a>`:""}
     <span class="badge ${P.in_stock?"ok":"no"}">${P.in_stock?"● "+t("in"):"● "+t("out")}</span><span class="badge">💵 ${t("cod")}</span>
+    ${LK&&LK.by?`<span class="badge">⭐ ${t("recby")} ${esc(LK.by)}</span>`:""}
     <h1>${esc(P.title)}</h1><div class="price">${fmt(price)}</div>
     ${P.description?`<p class="desc">${esc(P.description)}</p>`:""}
     <div class="perks">${["p1","p2","p3","p4"].map(k=>`<div><svg viewBox="0 0 24 24" aria-hidden="true">${PERKI[k]}</svg><span>${t(k)}</span></div>`).join("")}</div>
@@ -194,12 +198,12 @@ async function submit(){
   const err=k=>{$("#err").textContent=t(k)};
   if(n.length<3)return err("e_name");if(!/^(0|\+213|213)?[567]\d{8}$/.test(ph))return err("e_phone");if(!w)return err("e_wil");const com=($("#f_com").hidden?$("#f_comt").value:$("#f_com").value).trim();if(com.length<2)return err("e_com");if(a.length<3)return err("e_addr");if(!$("#fterms").checked)return err("e_terms");
   $("#err").textContent="";LS.set("aff_land",JSON.stringify({n,p:$("#f_phone").value,w,a,no,c:com}));
-  const price=priceOf(P),sub=price*qty,f=fee(w,sub),wn=$("#f_wil").selectedOptions[0].textContent+" | "+com;
+  const base=priceOf(P),price=base+MK(),sub=price*qty,f=fee(w,sub),wn=$("#f_wil").selectedOptions[0].textContent+" | "+com;
   const btn=$("#go");btn.disabled=true;
   track("InitiateCheckout",{value:sub+f,currency:"DZD"});
   try{
     const res=await SB.rpc("place_order",{payload:{name:n,phone:$("#f_phone").value,wilaya:wn,address:a,note:no,delivery_fee:f,discount:0,src:SS.get("aff_src")||"",subscribe:$("#fsub").checked,
-      items:[{source:P.source==="supplier"?"supplier":"sawa9ly",ref:String(P.id),title:P.title,qty,price}]}});
+      items:[{source:P.source==="supplier"?"supplier":"sawa9ly",ref:String(P.id),title:P.title,qty,price:base,link:LK?LK.code:undefined}]}});
     track("Purchase",{value:res.total,currency:"DZD"});done={id:res.order_id,total:res.total};draw();window.scrollTo(0,0);
   }catch(e){
     if(e&&e.status&&e.status<500&&e.status!==429){$("#err").textContent=e.message;btn.disabled=false}
