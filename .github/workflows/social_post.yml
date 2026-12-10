@@ -6,7 +6,7 @@ name: Post new products to Facebook and Instagram
 
 on:
   schedule:
-    - cron: "25 */2 * * *"
+    - cron: "30 11,16,19,20 * * *"   # 12:30, 17:30, 20:30, 21:30 Algeria time (UTC+1)
   workflow_dispatch:
     inputs:
       mode:
@@ -39,6 +39,9 @@ jobs:
       - name: Post
         env:
           SOCIAL_LIVE: ${{ vars.SOCIAL_LIVE }}
+          SOCIAL_MAX_PER_RUN: ${{ vars.SOCIAL_MAX_PER_RUN }}
+          SOCIAL_MAX_PER_DAY: ${{ vars.SOCIAL_MAX_PER_DAY }}
+          SOCIAL_BACKLOG: ${{ vars.SOCIAL_BACKLOG }}
           META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
