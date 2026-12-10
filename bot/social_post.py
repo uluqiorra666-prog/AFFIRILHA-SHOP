@@ -38,6 +38,7 @@ IG_ID = os.environ.get("META_IG_USER_ID", "").strip()
 MAX_PER_RUN = int(os.environ.get("SOCIAL_MAX_PER_RUN") or 2)
 MAX_PER_DAY = int(os.environ.get("SOCIAL_MAX_PER_DAY") or 5)
 WINDOW_H = int(os.environ.get("SOCIAL_WINDOW_HOURS") or 72)   # only products first seen in the last 3 days
+BACKLOG = (os.environ.get("SOCIAL_BACKLOG") or "1") == "1"       # when nothing is new, post older in-stock products too
 MIN_AGE_MIN = int(os.environ.get("SOCIAL_MIN_AGE_MIN") or 15)  # let GitHub Pages publish the photo first
 GIVE_UP_AFTER = 3
 
@@ -195,6 +196,11 @@ def supplier_items(window_start):
         return []
 
 
+def hash_key(i):
+    import zlib
+    return zlib.crc32(str(i).encode())
+
+
 def candidates(site, cfg, ov, only_id=None):
     start = now() - timedelta(hours=WINDOW_H)
     out = []
@@ -203,7 +209,10 @@ def candidates(site, cfg, ov, only_id=None):
             continue
         if only_id is None:
             t = parse_ts(p.get("first_seen"))
-            if not t or t < start:
+            if BACKLOG:
+                if not p.get("in_stock"):
+                    continue
+            elif not t or t < start:
                 continue
         elif str(p["id"]) != str(only_id):
             continue
@@ -211,13 +220,15 @@ def candidates(site, cfg, ov, only_id=None):
         price = price_of(p, cfg, ov)
         if not title or not price:
             continue
-        out.append({"id": str(p["id"]), "title": title, "price": price, "image_url": f"{site}/shop/{p['image']}",
+        out.append({"id": str(p["id"]), "title": title, "price": price, "image_url": f"{site}/shop/{p['image']}", "local": SHOP / p["image"],
                     "t": parse_ts(p.get("first_seen"))})
-    for s in supplier_items(start if only_id is None else now() - timedelta(days=3650)):
+    for s in supplier_items(start if (only_id is None and not BACKLOG) else now() - timedelta(days=3650)):
         if only_id is None or str(s["id"]) == str(only_id):
             s["id"] = str(s["id"])
             out.append(s)
-    out.sort(key=lambda x: x["t"] or now())
+    # new products first (oldest of the new ones first); the old backlog after them, in a stable shuffled order
+    fresh = now() - timedelta(hours=WINDOW_H)
+    out.sort(key=lambda x: (0, x["t"]) if (x["t"] and x["t"] >= fresh) else (1, hash_key(x["id"])))
     return out
 
 
@@ -231,6 +242,71 @@ def image_ok(url):
         return ok, ctype
     except Exception:
         return False, ""
+
+
+SOCIAL_DIR = SHOP / "social"
+RAW = (os.environ.get("SOCIAL_RAW_BASE") or "https://raw.githubusercontent.com/" + os.environ.get("GITHUB_REPOSITORY", "") + "/main").rstrip("/")
+
+
+def _is_jpeg(data):
+    return data[:3] == b"\xff\xd8\xff"
+
+
+def make_jpeg(c):
+    """Facebook and Instagram get the SAME photo, always as a JPEG (Instagram refuses PNG/WEBP).
+    Photos that are already JPEG are used as they are; PNG/WEBP are converted to a JPEG copy in shop/social/.
+    Returns (public_url, pushed_needed)."""
+    data = None
+    local = c.get("local")
+    if local is not None and Path(local).exists():
+        data = Path(local).read_bytes()
+        if _is_jpeg(data):
+            return f"{RAW}/shop/{Path(local).relative_to(SHOP).as_posix()}", False
+    else:
+        r = requests.get(c["image_url"], timeout=30)
+        r.raise_for_status()
+        data = r.content
+        if _is_jpeg(data):
+            return c["image_url"], False
+    from io import BytesIO
+    from PIL import Image
+    im = Image.open(BytesIO(data))
+    im.load()
+    if im.mode in ("RGBA", "LA", "P"):
+        im = im.convert("RGBA")
+        bg = Image.new("RGB", im.size, (255, 255, 255))
+        bg.paste(im, mask=im.split()[-1])
+        im = bg
+    else:
+        im = im.convert("RGB")
+    im.thumbnail((1080, 1350))
+    SOCIAL_DIR.mkdir(exist_ok=True)
+    out = SOCIAL_DIR / f"{c['id']}.jpg"
+    im.save(out, "JPEG", quality=88, optimize=True)
+    return f"{RAW}/shop/social/{c['id']}.jpg", True
+
+
+def publish_files():
+    """Push the converted JPEG so the public link works right now (GitHub Pages is not needed)."""
+    if os.environ.get("SOCIAL_NO_GIT"):
+        return
+    import subprocess
+    run = lambda *a: subprocess.run(a, cwd=ROOT, capture_output=True, text=True)
+    run("git", "config", "user.name", "github-actions[bot]")
+    run("git", "config", "user.email", "github-actions[bot]@users.noreply.github.com")
+    run("git", "add", "shop/social")
+    if run("git", "diff", "--staged", "--quiet").returncode != 0:
+        run("git", "commit", "-m", "Social photo")
+        run("git", "pull", "--rebase", "origin", "main")
+        print("  photo copy pushed:", run("git", "push").returncode == 0)
+
+
+def cleanup_social(keep_days=3):
+    if not SOCIAL_DIR.exists():
+        return
+    for f in SOCIAL_DIR.iterdir():
+        if f.is_file() and time.time() - f.stat().st_mtime > keep_days * 86400:
+            f.unlink()
 
 
 # ---------------------------------------------------------------- commands
@@ -289,6 +365,7 @@ def cmd_post(only_id=None):
     if not (PAGE_ID and PAGE_TOKEN):
         alert("Facebook secrets missing (META_PAGE_ID / META_PAGE_TOKEN).")
         return
+    cleanup_social()
     st = load(F_STATE, {})
     day_ago = now() - timedelta(hours=24)
     today = sum(1 for v in st.values() if (parse_ts(v.get("t")) or day_ago) > day_ago and (v.get("fb") not in (None, "seed") or v.get("ig") not in (None, "seed")))
@@ -300,21 +377,30 @@ def cmd_post(only_id=None):
             break
         rec = st.get(c["id"], {})
         fails = rec.get("fails", {})
-        want = [n for n in (["fb"] + (["ig"] if IG_ID else [])) if not rec.get(n) and fails.get(n, 0) < GIVE_UP_AFTER]
+        want = [n for n in (["fb"] + (["ig"] if IG_ID else []))
+                if (not rec.get(n) or (BACKLOG and rec.get(n) == "seed")) and fails.get(n, 0) < GIVE_UP_AFTER]
         if not want:
             continue
         if only_id is None and c["t"] and now() - c["t"] < timedelta(minutes=MIN_AGE_MIN):
             print(f"- {c['title'][:40]}: too new, waiting for the photo to be published")
             continue
-        ok, ctype = image_ok(c["image_url"])
-        if not ok:
-            print(f"- {c['title'][:40]}: photo not online yet ({c['image_url']}), will retry")
+        try:
+            url, pushed = make_jpeg(c)
+        except Exception as e:
+            print(f"- {c['title'][:40]}: could not prepare the photo ({e}), will retry")
             continue
-        if "ig" in want and "jpeg" not in ctype and "jpg" not in ctype:
-            print(f"- {c['title'][:40]}: Instagram needs a JPEG photo ({ctype}), Facebook only")
-            want.remove("ig")
-            if not want:
-                continue
+        if pushed and LIVE:
+            publish_files()
+        ok = False
+        for _ in range(8 if pushed else 1):
+            ok, ctype = image_ok(url)
+            if ok:
+                break
+            time.sleep(6)
+        if not ok:
+            print(f"- {c['title'][:40]}: photo not online yet ({url}), will retry")
+            continue
+        c["image_url"] = url
         print(f"- {c['title'][:50]} · {c['price']} DZD · to: {', '.join(want)}")
         if not LIVE:
             print(full_caption(c, site, "fb").replace("\n", "\n    "))
@@ -343,7 +429,7 @@ def cmd_post(only_id=None):
             break
         time.sleep(5)
     if done == 0:
-        print("Nothing new to post.")
+        print("Nothing to post." if BACKLOG else "Nothing new to post.")
 
 
 def main():
