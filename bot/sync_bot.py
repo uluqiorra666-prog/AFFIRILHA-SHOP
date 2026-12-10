@@ -128,8 +128,8 @@ def price_of(p, cfg, ov):
     return max(int(int(v / r + 0.5) * r), floor)
 
 
-MAX_IMG_SIDE = 900
-SHRINK_OVER_BYTES = 200_000
+MAX_IMG_SIDE = 700
+SHRINK_OVER_BYTES = 120_000
 
 
 def shrink_file(path):
@@ -146,9 +146,9 @@ def shrink_file(path):
             im = im.copy()
         im.thumbnail((MAX_IMG_SIDE, MAX_IMG_SIDE))
         if fmt in ("JPEG", "JPG"):
-            im.convert("RGB").save(path, "JPEG", quality=82, optimize=True)
+            im.convert("RGB").save(path, "JPEG", quality=72, optimize=True)
         elif fmt == "WEBP":
-            im.save(path, "WEBP", quality=80)
+            im.save(path, "WEBP", quality=70)
         else:
             im.save(path, "PNG", optimize=True)
     except Exception as e:
