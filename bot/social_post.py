@@ -136,22 +136,38 @@ def token_hint(e):
     return ""
 
 
-def post_facebook(caption, image_url):
-    d = graph("POST", f"{PAGE_ID}/photos", url=image_url, caption=caption, published="true")
-    return d.get("post_id") or d.get("id")
+def post_facebook(caption, urls):
+    if len(urls) == 1:
+        d = graph("POST", f"{PAGE_ID}/photos", url=urls[0], caption=caption, published="true")
+        return d.get("post_id") or d.get("id")
+    ids = [graph("POST", f"{PAGE_ID}/photos", url=u, published="false")["id"] for u in urls]
+    d = graph("POST", f"{PAGE_ID}/feed", message=caption,
+              attached_media=json.dumps([{"media_fbid": i} for i in ids]))
+    return d.get("id")
 
 
-def post_instagram(caption, image_url):
-    c = graph("POST", f"{IG_ID}/media", image_url=image_url, caption=caption)["id"]
-    for _ in range(20):
+def _ig_wait(c):
+    for _ in range(25):
         st = graph("GET", c, fields="status_code").get("status_code")
         if st == "FINISHED":
-            break
+            return
         if st in ("ERROR", "EXPIRED"):
             raise MetaError(f"Instagram could not process the photo ({st})")
         time.sleep(3)
+    raise MetaError("Instagram took too long to process the photo")
+
+
+def post_instagram(caption, urls):
+    if len(urls) == 1:
+        c = graph("POST", f"{IG_ID}/media", image_url=urls[0], caption=caption)["id"]
     else:
-        raise MetaError("Instagram took too long to process the photo")
+        kids = []
+        for u in urls:
+            k = graph("POST", f"{IG_ID}/media", image_url=u, is_carousel_item="true")["id"]
+            _ig_wait(k)
+            kids.append(k)
+        c = graph("POST", f"{IG_ID}/media", media_type="CAROUSEL", children=",".join(kids), caption=caption)["id"]
+    _ig_wait(c)
     return graph("POST", f"{IG_ID}/media_publish", creation_id=c)["id"]
 
 
@@ -189,11 +205,22 @@ def supplier_items(window_start):
                     "in_stock": "eq.true", "created_at": "gte." + window_start.isoformat(), "order": "created_at.desc", "limit": "50"},
             headers={"apikey": key, "Authorization": "Bearer " + key}, timeout=30)
         r.raise_for_status()
-        return [{"id": p["id"], "title": p["title"], "price": p["price"], "image_url": (p.get("images") or [""])[0],
+        return [{"id": p["id"], "title": p["title"], "price": p["price"], "image_url": (p.get("images") or [""])[0], "photos": [{"url": u, "local": None} for u in (p.get("images") or []) if u][:MAX_PHOTOS],
                  "t": parse_ts(p["created_at"])} for p in r.json() if p.get("images")]
     except Exception as e:
         alert(f"Could not read supplier products for posting: {e}")
         return []
+
+
+MAX_PHOTOS = 10  # Instagram/Facebook carousel limit
+
+
+def photos_of(p, site):
+    names = []
+    for x in [p.get("image")] + list(p.get("gallery") or []):
+        if x and x not in names:
+            names.append(x)
+    return [{"url": f"{site}/shop/{x}", "local": SHOP / x} for x in names[:MAX_PHOTOS]]
 
 
 def hash_key(i):
@@ -220,7 +247,7 @@ def candidates(site, cfg, ov, only_id=None):
         price = price_of(p, cfg, ov)
         if not title or not price:
             continue
-        out.append({"id": str(p["id"]), "title": title, "price": price, "image_url": f"{site}/shop/{p['image']}", "local": SHOP / p["image"],
+        out.append({"id": str(p["id"]), "title": title, "price": price, "image_url": f"{site}/shop/{p['image']}", "photos": photos_of(p, site),
                     "t": parse_ts(p.get("first_seen"))})
     for s in supplier_items(start if (only_id is None and not BACKLOG) else now() - timedelta(days=3650)):
         if only_id is None or str(s["id"]) == str(only_id):
@@ -252,22 +279,22 @@ def _is_jpeg(data):
     return data[:3] == b"\xff\xd8\xff"
 
 
-def make_jpeg(c):
+def make_jpeg(ph, key):
     """Facebook and Instagram get the SAME photo, always as a JPEG (Instagram refuses PNG/WEBP).
     Photos that are already JPEG are used as they are; PNG/WEBP are converted to a JPEG copy in shop/social/.
     Returns (public_url, pushed_needed)."""
     data = None
-    local = c.get("local")
+    local = ph.get("local")
     if local is not None and Path(local).exists():
         data = Path(local).read_bytes()
         if _is_jpeg(data):
             return f"{RAW}/shop/{Path(local).relative_to(SHOP).as_posix()}", False
     else:
-        r = requests.get(c["image_url"], timeout=30)
+        r = requests.get(ph["url"], timeout=30)
         r.raise_for_status()
         data = r.content
         if _is_jpeg(data):
-            return c["image_url"], False
+            return ph["url"], False
     from io import BytesIO
     from PIL import Image
     im = Image.open(BytesIO(data))
@@ -281,9 +308,9 @@ def make_jpeg(c):
         im = im.convert("RGB")
     im.thumbnail((1080, 1350))
     SOCIAL_DIR.mkdir(exist_ok=True)
-    out = SOCIAL_DIR / f"{c['id']}.jpg"
+    out = SOCIAL_DIR / f"{key}.jpg"
     im.save(out, "JPEG", quality=88, optimize=True)
-    return f"{RAW}/shop/social/{c['id']}.jpg", True
+    return f"{RAW}/shop/social/{key}.jpg", True
 
 
 def publish_files():
@@ -384,24 +411,40 @@ def cmd_post(only_id=None):
         if only_id is None and c["t"] and now() - c["t"] < timedelta(minutes=MIN_AGE_MIN):
             print(f"- {c['title'][:40]}: too new, waiting for the photo to be published")
             continue
-        try:
-            url, pushed = make_jpeg(c)
-        except Exception as e:
-            print(f"- {c['title'][:40]}: could not prepare the photo ({e}), will retry")
+        urls, pushed_any, bad = [], False, False
+        for i, ph in enumerate(c.get("photos") or []):
+            try:
+                url, pushed = make_jpeg(ph, f"{c['id']}_{i}")
+            except Exception as e:
+                if i == 0:
+                    bad = True
+                    print(f"- {c['title'][:40]}: could not prepare the main photo ({e}), will retry")
+                    break
+                continue  # a broken extra photo is simply left out of the carousel
+            if pushed and LIVE:
+                pushed_any = True
+            urls.append((url, pushed))
+        if bad or not urls:
             continue
-        if pushed and LIVE:
+        if pushed_any:
             publish_files()
-        ok = False
-        for _ in range(8 if pushed else 1):
-            ok, ctype = image_ok(url)
+        good = []
+        for url, pushed in urls:
+            ok = False
+            for _ in range(8 if pushed else 1):
+                ok, _ct = image_ok(url)
+                if ok:
+                    break
+                time.sleep(6)
             if ok:
-                break
-            time.sleep(6)
-        if not ok:
-            print(f"- {c['title'][:40]}: photo not online yet ({url}), will retry")
+                good.append(url)
+            elif not good:
+                break  # main photo not online
+        if not good:
+            print(f"- {c['title'][:40]}: photo not online yet, will retry")
             continue
-        c["image_url"] = url
-        print(f"- {c['title'][:50]} · {c['price']} DZD · to: {', '.join(want)}")
+        c["image_url"] = good
+        print(f"- {c['title'][:50]} · {c['price']} DZD · {len(good)} photo(s) · to: {', '.join(want)}")
         if not LIVE:
             print(full_caption(c, site, "fb").replace("\n", "\n    "))
             done += 1
@@ -416,6 +459,8 @@ def cmd_post(only_id=None):
                 fails[net] = fails.get(net, 0) + 1
                 rec["fails"] = fails
                 alert(f"{'Facebook' if net == 'fb' else 'Instagram'} failed for '{c['title'][:40]}': {e} {token_hint(e)}".strip())
+                if net == "fb":
+                    break  # same post on both: if Facebook fails, do not post it on Instagram alone
                 if e.code == 190:
                     break
             except Exception as e:
@@ -425,8 +470,8 @@ def cmd_post(only_id=None):
         st[c["id"]] = rec
         F_STATE.write_text(json.dumps(st, indent=1), encoding="utf-8")
         done += 1
-        if any(a for a in ALERTS if "no longer valid" in a):
-            break
+        if any(a for a in ALERTS if "no longer valid" in a or "missing a permission" in a):
+            break  # a key problem: stop now instead of trying more products
         time.sleep(5)
     if done == 0:
         print("Nothing to post." if BACKLOG else "Nothing new to post.")
