@@ -35,7 +35,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
+      - run: pip install requests pillow
       - name: Post
         env:
           SOCIAL_LIVE: ${{ vars.SOCIAL_LIVE }}
@@ -56,5 +56,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add shop/social_posted.json 2>/dev/null || true
+          git add -A shop/social_posted.json shop/social 2>/dev/null || true
           git diff --cached --quiet || { git commit -m "social: posted products" && git pull --rebase -q && git push; }
