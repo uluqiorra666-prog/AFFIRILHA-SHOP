@@ -1,0 +1,35 @@
+name: Slim images (one time)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-shop
+  cancel-in-progress: false
+
+jobs:
+  slim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow requests beautifulsoup4
+      - name: Shrink photos
+        run: |
+          du -sh shop shop/images shop/p . --exclude=.git || true
+          python bot/slim_images.py
+      - name: Rebuild product pages
+        run: python bot/sync_bot.py --pages-only
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A shop/ sitemap.xml robots.txt
+          git diff --staged --quiet || { git commit -m "Slim images"; git pull --rebase origin main; git push; }
+          du -sh shop/images
