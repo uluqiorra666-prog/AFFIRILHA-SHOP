@@ -11,10 +11,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "post = normal run, check = test my Facebook keys, seed = mark today's products as already posted"
+        description: "post = normal run, check = test my Facebook keys, seed = mark today's products as already posted, diagnose = explain why the newest products were or were not posted"
         default: "post"
         type: choice
-        options: [post, check, seed]
+        options: [post, check, seed, diagnose]
       product_id:
         description: "Optional: post ONE product now (its number, e.g. 12345). Leave empty for a normal run."
         required: false
