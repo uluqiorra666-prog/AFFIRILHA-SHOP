@@ -36,7 +36,9 @@ PAGE_ID = os.environ.get("META_PAGE_ID", "").strip()
 PAGE_TOKEN = os.environ.get("META_PAGE_TOKEN", "").strip()
 IG_ID = os.environ.get("META_IG_USER_ID", "").strip()
 MAX_PER_RUN = int(os.environ.get("SOCIAL_MAX_PER_RUN") or 2)
-MAX_PER_DAY = int(os.environ.get("SOCIAL_MAX_PER_DAY") or 5)
+MAX_PER_DAY = int(os.environ.get("SOCIAL_MAX_PER_DAY") or 8)
+MAX_NEW_DAY = int(os.environ.get("SOCIAL_MAX_NEW_PER_DAY") or 4)   # posts about NEW products per day
+MAX_OLD_DAY = int(os.environ.get("SOCIAL_MAX_OLD_PER_DAY") or 4)   # posts about OLDER in-stock products per day
 WINDOW_H = int(os.environ.get("SOCIAL_WINDOW_HOURS") or 72)   # only products first seen in the last 3 days
 BACKLOG = (os.environ.get("SOCIAL_BACKLOG") or "1") == "1"       # when nothing is new, post older in-stock products too
 MIN_AGE_MIN = int(os.environ.get("SOCIAL_MIN_AGE_MIN") or 15)  # let GitHub Pages publish the photo first
@@ -176,7 +178,8 @@ def caption_for(item, site):
     price = f"{item['price']:,}".replace(",", " ") + " DZD" if item.get("price") else ""
     # the product's own landing page on the site (suppliers' products have no share page, so they open product.html)
     link = f"{site}/product.html?id={item['id']}&src=" if item.get("supplier") else f"{site}/shop/p/{item['id']}.html?src="
-    lines = [f"🔥 {item['title']}"]
+    head = "🆕 NOUVEAUTÉ · جديد" if item.get("kind") == "new" else "✅ Disponible en stock · متوفر الآن"
+    lines = [head, f"🔥 {item['title']}"]
     if price:
         lines.append(f"💰 {price}")
     lines += ["🚚 Livraison 58 wilayas · التوصيل لـ 58 ولاية",
@@ -237,10 +240,9 @@ def candidates(site, cfg, ov, only_id=None):
             continue
         if only_id is None:
             t = parse_ts(p.get("first_seen"))
-            if BACKLOG:
-                if not p.get("in_stock"):
-                    continue
-            elif not t or t < start:
+            if not p.get("in_stock"):
+                continue  # out of stock: never posted
+            if not BACKLOG and (not t or t < start):
                 continue
         elif str(p["id"]) != str(only_id):
             continue
@@ -256,6 +258,8 @@ def candidates(site, cfg, ov, only_id=None):
             out.append(s)
     # new products first (oldest of the new ones first); the old backlog after them, in a stable shuffled order
     fresh = now() - timedelta(hours=WINDOW_H)
+    for x in out:
+        x["kind"] = "new" if (x["t"] and x["t"] >= fresh) else "old"
     out.sort(key=lambda x: (0, x["t"]) if (x["t"] and x["t"] >= fresh) else (1, hash_key(x["id"])))
     return out
 
@@ -398,11 +402,22 @@ def cmd_post(only_id=None):
     day_ago = now() - timedelta(hours=24)
     today = sum(1 for v in st.values() if (parse_ts(v.get("t")) or day_ago) > day_ago and (v.get("fb") not in (None, "seed") or v.get("ig") not in (None, "seed")))
     budget = 1 if only_id else min(MAX_PER_RUN, max(0, MAX_PER_DAY - today))
-    print(f"Mode: {'LIVE' if LIVE else 'DRY RUN (nothing will be posted)'} · posted in last 24h: {today} · can post now: {budget}")
+    recent = [v for v in st.values() if (parse_ts(v.get("t")) or day_ago) > day_ago and (v.get("fb") not in (None, "seed") or v.get("ig") not in (None, "seed"))]
+    left = {"new": max(0, MAX_NEW_DAY - sum(1 for v in recent if v.get("kind") == "new")),
+            "old": max(0, MAX_OLD_DAY - sum(1 for v in recent if v.get("kind") == "old"))}
+    if os.environ.get("GITHUB_EVENT") == "schedule" and not only_id:
+        gap = int(os.environ.get("SOCIAL_MIN_GAP_MIN") or 75)   # spread the posts through the evening
+        last = max([parse_ts(v.get("t")) for v in st.values() if parse_ts(v.get("t")) and (v.get("fb") not in (None, "seed") or v.get("ig") not in (None, "seed"))] or [None], key=lambda x: x or day_ago - timedelta(days=9))
+        if last and now() - last < timedelta(minutes=gap):
+            print(f"Last post was {int((now() - last).total_seconds() // 60)} min ago, waiting at least {gap} min between runs.")
+            return
+    print(f"Mode: {'LIVE' if LIVE else 'DRY RUN (nothing will be posted)'} · posted in last 24h: {today} · can post now: {budget} · new left today: {left['new']} · older left today: {left['old']}")
     done = 0
     for c in candidates(site, cfg, ov, only_id):
         if done >= budget:
             break
+        if not only_id and left.get(c["kind"], 0) <= 0:
+            continue
         rec = st.get(c["id"], {})
         fails = rec.get("fails", {})
         want = [n for n in (["fb"] + (["ig"] if IG_ID else []))
@@ -445,12 +460,14 @@ def cmd_post(only_id=None):
             print(f"- {c['title'][:40]}: photo not online yet, will retry")
             continue
         c["image_url"] = good
-        print(f"- {c['title'][:50]} · {c['price']} DZD · {len(good)} photo(s) · to: {', '.join(want)}")
+        print(f"- [{c['kind'].upper()}] {c['title'][:50]} · {c['price']} DZD · {len(good)} photo(s) · to: {', '.join(want)}")
         if not LIVE:
             print(full_caption(c, site, "fb").replace("\n", "\n    "))
+            left[c["kind"]] -= 1
             done += 1
             continue
         rec.setdefault("t", now().isoformat())
+        rec["kind"] = c["kind"]
         for net in want:
             try:
                 fn = post_facebook if net == "fb" else post_instagram
@@ -470,6 +487,7 @@ def cmd_post(only_id=None):
                 alert(f"{net} error for '{c['title'][:40]}': {e}")
         st[c["id"]] = rec
         F_STATE.write_text(json.dumps(st, indent=1), encoding="utf-8")
+        left[c["kind"]] -= 1
         done += 1
         if any(a for a in ALERTS if "no longer valid" in a or "missing a permission" in a):
             break  # a key problem: stop now instead of trying more products
