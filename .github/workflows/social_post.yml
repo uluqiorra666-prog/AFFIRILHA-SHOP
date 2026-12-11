@@ -1,12 +1,13 @@
 name: Post new products to Facebook and Instagram
 
-# Every 2 hours it looks for products added in the last 3 days and posts them (max 2 per run, 5 per day).
+# GitHub often starts scheduled runs late or skips some, so it wakes up every 30 minutes and only posts
+# inside the posting hours below (Algeria time), at most 2 per run, 8 per day, at least ~75 min apart.
 # Nothing is really posted until you create the repository variable SOCIAL_LIVE = 1
 # (Settings -> Secrets and variables -> Actions -> Variables).
 
 on:
   schedule:
-    - cron: "30 11,16,19,20 * * *"   # 12:30, 17:30, 20:30, 21:30 Algeria time (UTC+1)
+    - cron: "7,37 * * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -31,16 +32,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Posting hours?
+        id: gate
+        run: |
+          H=$(TZ=Africa/Algiers date +%-H)
+          echo "Algeria hour now: $H"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            case "$H" in 12|13|17|18|19|20|21|22) echo "go=1" >> "$GITHUB_OUTPUT";; *) echo "go=0" >> "$GITHUB_OUTPUT"; echo "Outside posting hours, nothing to do.";; esac
+          else
+            echo "go=1" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.gate.outputs.go == '1'
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go == '1'
         with:
           python-version: "3.12"
-      - run: pip install requests pillow
+      - if: steps.gate.outputs.go == '1'
+        run: pip install requests pillow
       - name: Post
+        if: steps.gate.outputs.go == '1'
         env:
+          GITHUB_EVENT: ${{ github.event_name }}
           SOCIAL_LIVE: ${{ vars.SOCIAL_LIVE }}
           SOCIAL_MAX_PER_RUN: ${{ vars.SOCIAL_MAX_PER_RUN }}
           SOCIAL_MAX_PER_DAY: ${{ vars.SOCIAL_MAX_PER_DAY }}
+          SOCIAL_MAX_NEW_PER_DAY: ${{ vars.SOCIAL_MAX_NEW_PER_DAY }}
+          SOCIAL_MAX_OLD_PER_DAY: ${{ vars.SOCIAL_MAX_OLD_PER_DAY }}
           SOCIAL_BACKLOG: ${{ vars.SOCIAL_BACKLOG }}
           META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
@@ -55,7 +73,7 @@ jobs:
         run: |
           if [ -n "$PRODUCT_ID" ]; then python bot/social_post.py post --id "$PRODUCT_ID"; else python bot/social_post.py "$MODE"; fi
       - name: Save what was posted
-        if: always()
+        if: always() && steps.gate.outputs.go == '1'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
