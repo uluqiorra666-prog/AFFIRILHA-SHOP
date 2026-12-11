@@ -174,7 +174,8 @@ def post_instagram(caption, urls):
 # ---------------------------------------------------------------- what to post
 def caption_for(item, site):
     price = f"{item['price']:,}".replace(",", " ") + " DZD" if item.get("price") else ""
-    link = f"{site}/shop/p/{item['id']}.html?src="
+    # the product's own landing page on the site (suppliers' products have no share page, so they open product.html)
+    link = f"{site}/product.html?id={item['id']}&src=" if item.get("supplier") else f"{site}/shop/p/{item['id']}.html?src="
     lines = [f"🔥 {item['title']}"]
     if price:
         lines.append(f"💰 {price}")
@@ -188,7 +189,7 @@ def full_caption(item, site, network):
     if network == "fb":
         lines.append(f"👉 {link}facebook")
     else:  # Instagram does not make links clickable
-        lines.append(f"👉 {site.replace('https://', '').replace('http://', '')}")
+        lines.append("👉 " + (link + "instagram").replace("https://", "").replace("http://", ""))
         lines.append("🔗 Lien dans la bio · الرابط في البايو")
         lines.append("#algerie #algeria #dz #livraison58wilayas #shopping")
     return "\n".join(lines)[:2000]
@@ -205,7 +206,7 @@ def supplier_items(window_start):
                     "in_stock": "eq.true", "created_at": "gte." + window_start.isoformat(), "order": "created_at.desc", "limit": "50"},
             headers={"apikey": key, "Authorization": "Bearer " + key}, timeout=30)
         r.raise_for_status()
-        return [{"id": p["id"], "title": p["title"], "price": p["price"], "image_url": (p.get("images") or [""])[0], "photos": [{"url": u, "local": None} for u in (p.get("images") or []) if u][:MAX_PHOTOS],
+        return [{"id": p["id"], "title": p["title"], "price": p["price"], "supplier": True, "image_url": (p.get("images") or [""])[0], "photos": [{"url": u, "local": None} for u in (p.get("images") or []) if u][:MAX_PHOTOS],
                  "t": parse_ts(p["created_at"])} for p in r.json() if p.get("images")]
     except Exception as e:
         alert(f"Could not read supplier products for posting: {e}")
