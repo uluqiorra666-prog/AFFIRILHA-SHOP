@@ -375,6 +375,46 @@ def cmd_check():
     print("LIVE posting is", "ON" if LIVE else "OFF (dry run)")
 
 
+def cmd_diagnose():
+    """Explain, for the 25 newest products, why each one was or was not posted."""
+    cfg, ov = load(F_CFG, {}), load(F_OV, {})
+    st = load(F_STATE, {})
+    prods = load(F_PRODUCTS, [])
+    fresh = now() - timedelta(hours=WINDOW_H)
+    print(f"site_url in config: {cfg.get('site_url')!r}")
+    print(f"Products in shop: {len(prods)} · in stock: {sum(1 for p in prods if p.get('in_stock') and not p.get('removed'))} · "
+          f"new in the last {WINDOW_H}h: {sum(1 for p in prods if (parse_ts(p.get('first_seen')) or fresh - timedelta(days=1)) >= fresh)} · "
+          f"already handled by the poster: {len(st)}")
+    newest = sorted(prods, key=lambda p: parse_ts(p.get("first_seen")) or datetime(2000, 1, 1, tzinfo=timezone.utc), reverse=True)[:25]
+    for p in newest:
+        t = parse_ts(p.get("first_seen"))
+        age = f"{int((now() - t).total_seconds() // 3600)}h old" if t else "NO first_seen date"
+        o = ov.get(str(p["id"])) or {}
+        title = (o.get("title") or p.get("title") or "").strip()
+        rec = st.get(str(p["id"]))
+        if p.get("removed"):
+            why = "SKIPPED: removed"
+        elif o.get("hidden"):
+            why = "SKIPPED: hidden in dashboard"
+        elif not p.get("in_stock"):
+            why = "SKIPPED: out of stock"
+        elif not p.get("image"):
+            why = "SKIPPED: no photo"
+        elif not title:
+            why = "SKIPPED: no title"
+        elif not price_of(p, cfg, ov):
+            why = "SKIPPED: no price"
+        elif rec and rec.get("fb") == "seed":
+            why = "marked as already posted by 'seed' (will be posted later as an older product)" if BACKLOG else "marked as already posted by 'seed'"
+        elif rec and (rec.get("fb") or rec.get("ig")):
+            why = f"POSTED (fb={rec.get('fb') or '-'}, ig={rec.get('ig') or '-'}, kind={rec.get('kind', '?')})"
+        elif rec and rec.get("fails"):
+            why = f"FAILED before: {rec['fails']}"
+        else:
+            why = "waiting for its turn" + (" (new)" if t and t >= fresh else " (older)")
+        print(f"- #{p['id']} {title[:40]!r}: {age} · {why}")
+
+
 def cmd_seed():
     cfg, ov = load(F_CFG, {}), load(F_OV, {})
     site = (cfg.get("site_url") or "").rstrip("/")
@@ -500,7 +540,7 @@ def main():
     a = sys.argv[1:]
     cmd = a[0] if a and not a[0].startswith("-") else "post"
     only = a[a.index("--id") + 1] if "--id" in a and a.index("--id") + 1 < len(a) else None
-    {"check": cmd_check, "seed": cmd_seed}.get(cmd, lambda: cmd_post(only or None))()
+    {"check": cmd_check, "seed": cmd_seed, "diagnose": cmd_diagnose}.get(cmd, lambda: cmd_post(only or None))()
     notify()
     if ALERTS:
         sys.exit(1)
