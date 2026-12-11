@@ -256,11 +256,11 @@ def candidates(site, cfg, ov, only_id=None):
         if only_id is None or str(s["id"]) == str(only_id):
             s["id"] = str(s["id"])
             out.append(s)
-    # new products first (oldest of the new ones first); the old backlog after them, in a stable shuffled order
+    # new products first (the newest of them first); the old backlog after them, in a stable shuffled order
     fresh = now() - timedelta(hours=WINDOW_H)
     for x in out:
         x["kind"] = "new" if (x["t"] and x["t"] >= fresh) else "old"
-    out.sort(key=lambda x: (0, x["t"]) if (x["t"] and x["t"] >= fresh) else (1, hash_key(x["id"])))
+    out.sort(key=lambda x: (0, -x["t"].timestamp()) if (x["t"] and x["t"] >= fresh) else (1, hash_key(x["id"])))
     return out
 
 
@@ -405,7 +405,7 @@ def cmd_diagnose():
         elif not price_of(p, cfg, ov):
             why = "SKIPPED: no price"
         elif rec and rec.get("fb") == "seed":
-            why = "marked as already posted by 'seed' (will be posted later as an older product)" if BACKLOG else "marked as already posted by 'seed'"
+            why = ("marked as 'seed' · will be posted as a " + ("NEW product" if t and t >= fresh else "older product")) if BACKLOG else "marked as already posted by 'seed'"
         elif rec and (rec.get("fb") or rec.get("ig")):
             why = f"POSTED (fb={rec.get('fb') or '-'}, ig={rec.get('ig') or '-'}, kind={rec.get('kind', '?')})"
         elif rec and rec.get("fails"):
