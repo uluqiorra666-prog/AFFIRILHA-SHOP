@@ -605,7 +605,7 @@ def main():
     today = datetime.now(timezone.utc).strftime("%Y-%m-%dT00:00:00Z")
     done_today = len(sb("GET", f"order_items?source=eq.sawa9ly&fulfil_status=eq.placed&updated_at=gte.{today}&select=id"))
     room = max(0, cap - done_today)
-    need_confirm = settings.get("require_confirm") is not False  # default ON: only orders you called and confirmed
+    need_confirm = settings.get("require_confirm") is True  # OFF by default: the supplier (Sawa9ly or the marketplace supplier) confirms the order with the customer
     if need_confirm:
         pend = sb("GET", "order_items?source=eq.sawa9ly&fulfil_status=eq.pending&select=*,orders!inner(*)&orders.confirm_status=eq.confirmed&order=id.asc&limit=60")
         waiting = sb("GET", "order_items?source=eq.sawa9ly&fulfil_status=eq.pending&select=id,orders!inner(confirm_status)&orders.confirm_status=eq.unconfirmed&limit=200")

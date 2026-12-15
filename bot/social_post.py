@@ -35,10 +35,23 @@ LIVE = os.environ.get("SOCIAL_LIVE", "").strip().lower() in ("1", "true", "yes")
 PAGE_ID = os.environ.get("META_PAGE_ID", "").strip()
 PAGE_TOKEN = os.environ.get("META_PAGE_TOKEN", "").strip()
 IG_ID = os.environ.get("META_IG_USER_ID", "").strip()
-MAX_PER_RUN = int(os.environ.get("SOCIAL_MAX_PER_RUN") or 2)
-MAX_PER_DAY = int(os.environ.get("SOCIAL_MAX_PER_DAY") or 8)
-MAX_NEW_DAY = int(os.environ.get("SOCIAL_MAX_NEW_PER_DAY") or 4)   # posts about NEW products per day
-MAX_OLD_DAY = int(os.environ.get("SOCIAL_MAX_OLD_PER_DAY") or 4)   # posts about OLDER in-stock products per day
+MAX_NEW_RUN = int(os.environ.get("SOCIAL_MAX_NEW_PER_RUN") or 10)   # NEW products: every available one is posted, in the active hours
+MAX_NEW_DAY = int(os.environ.get("SOCIAL_MAX_NEW_PER_DAY") or 80)   # only a safety ceiling
+MAX_OLD_RUN = int(os.environ.get("SOCIAL_MAX_OLD_PER_RUN") or 3)    # when you press Run workflow by hand
+MAX_OLD_DAY = int(os.environ.get("SOCIAL_MAX_OLD_PER_DAY") or 10)   # OLDER in-stock products per day, spaced out
+GAP_OLD_MIN = int(os.environ.get("SOCIAL_MIN_GAP_MIN") or 40)       # minutes between two older-product posts (never applies to new ones)
+
+
+def _hours(spec, default):
+    out = set()
+    for part in (spec or default).split(","):
+        a, _, b = part.strip().partition("-")
+        out.update(range(int(a), int(b or a) + 1))
+    return out
+
+
+NEW_HOURS = _hours(os.environ.get("SOCIAL_NEW_HOURS"), "9-23")   # Algeria time. From your Instagram "most active times": 9h to midnight
+OLD_HOURS = _hours(os.environ.get("SOCIAL_OLD_HOURS"), "12-23")  # older products only at the busiest times
 WINDOW_H = int(os.environ.get("SOCIAL_WINDOW_HOURS") or 72)   # only products first seen in the last 3 days
 BACKLOG = (os.environ.get("SOCIAL_BACKLOG") or "1") == "1"       # when nothing is new, post older in-stock products too
 MIN_AGE_MIN = int(os.environ.get("SOCIAL_MIN_AGE_MIN") or 15)  # let GitHub Pages publish the photo first
@@ -192,8 +205,9 @@ def full_caption(item, site, network):
     if network == "fb":
         lines.append(f"👉 {link}facebook")
     else:  # Instagram does not make links clickable
-        lines.append("👉 " + (link + "instagram").replace("https://", "").replace("http://", ""))
-        lines.append("🔗 Lien dans la bio · الرابط في البايو")
+        # Instagram never makes links in a caption clickable. The bio link opens a page that lists every posted product with a tap-to-open button.
+        lines.append("🔗 Lien dans la bio, touchez ce produit · الرابط في البايو")
+        lines.append(f"Réf. {item['id']}")
         lines.append("#algerie #algeria #dz #livraison58wilayas #shopping")
     return "\n".join(lines)[:2000]
 
@@ -209,7 +223,7 @@ def supplier_items(window_start):
                     "in_stock": "eq.true", "created_at": "gte." + window_start.isoformat(), "order": "created_at.desc", "limit": "50"},
             headers={"apikey": key, "Authorization": "Bearer " + key}, timeout=30)
         r.raise_for_status()
-        return [{"id": p["id"], "title": p["title"], "price": p["price"], "supplier": True, "image_url": (p.get("images") or [""])[0], "photos": [{"url": u, "local": None} for u in (p.get("images") or []) if u][:MAX_PHOTOS],
+        return [{"id": p["id"], "title": p["title"], "price": p["price"], "supplier": True, "image_url": (p.get("images") or [""])[0], "photos": [{"url": u, "local": None, "rel": u} for u in (p.get("images") or []) if u][:MAX_PHOTOS],
                  "t": parse_ts(p["created_at"])} for p in r.json() if p.get("images")]
     except Exception as e:
         alert(f"Could not read supplier products for posting: {e}")
@@ -224,7 +238,35 @@ def photos_of(p, site):
     for x in [p.get("image")] + list(p.get("gallery") or []):
         if x and x not in names:
             names.append(x)
-    return [{"url": f"{site}/shop/{x}", "local": SHOP / x} for x in names[:MAX_PHOTOS]]
+    return [{"url": f"{site}/shop/{x}", "local": SHOP / x, "rel": x} for x in names[:MAX_PHOTOS]]
+
+
+def build_links_page(st):
+    """links.html: the page to put in the Instagram bio. Lists the latest posted products, each one a tap-to-open button."""
+    from html import escape
+    items = []
+    for pid, v in st.items():
+        if v.get("link") and v.get("title") and (v.get("fb") not in (None, "seed") or v.get("ig") not in (None, "seed")):
+            items.append((parse_ts(v.get("t")) or datetime(2000, 1, 1, tzinfo=timezone.utc), pid, v))
+    items.sort(key=lambda x: x[0], reverse=True)
+    cards = []
+    for _, pid, v in items[:48]:
+        img = v.get("img") or ""
+        src = img if img.startswith("http") else ("shop/" + img if img else "")
+        price = f"{int(v['price']):,}".replace(",", " ") if v.get("price") else ""
+        cards.append(
+            f'<a class="c" href="{escape(v["link"])}"><span class="i">' + (f'<img src="{escape(src)}" alt="" loading="lazy">' if src else "") +
+            f'</span><span class="t">{escape(v["title"])}</span><span class="p">{price} DZD</span></a>')
+    page = f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFFIRILHA · Produits</title><meta name="robots" content="noindex">
+<style>body{{margin:0;font-family:system-ui,sans-serif;background:#0d0d10;color:#f5f3ee}}h1{{margin:0;padding:22px 16px 4px;font-size:22px;color:#ffe600}}
+p{{margin:0;padding:0 16px 14px;color:#cfcbc2;font-size:14px}}.g{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 16px 28px}}
+.c{{display:flex;flex-direction:column;background:#16161b;border:1px solid #2b2b33;border-radius:14px;overflow:hidden;color:inherit;text-decoration:none}}
+.i{{aspect-ratio:1;background:#1d1d24;display:block}}.i img{{width:100%;height:100%;object-fit:cover;display:block}}
+.t{{font-size:13px;line-height:1.3;padding:8px 10px 0;height:34px;overflow:hidden}}.p{{padding:6px 10px 12px;font-weight:800;color:#ffe600}}
+@media(min-width:700px){{.g{{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1100px;margin:auto}}}}</style></head><body>
+<h1>AFFIRILHA</h1><p>Touchez un produit pour commander · اضغط على المنتج للطلب</p><div class="g">{"".join(cards)}</div></body></html>"""
+    (ROOT / "links.html").write_text(page, encoding="utf-8")
 
 
 def hash_key(i):
@@ -441,22 +483,29 @@ def cmd_post(only_id=None):
     st = load(F_STATE, {})
     day_ago = now() - timedelta(hours=24)
     today = sum(1 for v in st.values() if (parse_ts(v.get("t")) or day_ago) > day_ago and (v.get("fb") not in (None, "seed") or v.get("ig") not in (None, "seed")))
-    budget = 1 if only_id else min(MAX_PER_RUN, max(0, MAX_PER_DAY - today))
     recent = [v for v in st.values() if (parse_ts(v.get("t")) or day_ago) > day_ago and (v.get("fb") not in (None, "seed") or v.get("ig") not in (None, "seed"))]
     left = {"new": max(0, MAX_NEW_DAY - sum(1 for v in recent if v.get("kind") == "new")),
             "old": max(0, MAX_OLD_DAY - sum(1 for v in recent if v.get("kind") == "old"))}
-    if os.environ.get("GITHUB_EVENT") == "schedule" and not only_id:
-        gap = int(os.environ.get("SOCIAL_MIN_GAP_MIN") or 75)   # spread the posts through the evening
-        last = max([parse_ts(v.get("t")) for v in st.values() if parse_ts(v.get("t")) and (v.get("fb") not in (None, "seed") or v.get("ig") not in (None, "seed"))] or [None], key=lambda x: x or day_ago - timedelta(days=9))
-        if last and now() - last < timedelta(minutes=gap):
-            print(f"Last post was {int((now() - last).total_seconds() // 60)} min ago, waiting at least {gap} min between runs.")
+    bud = {"new": 1, "old": 1} if only_id else {"new": MAX_NEW_RUN, "old": MAX_OLD_RUN}
+    scheduled = os.environ.get("GITHUB_EVENT") == "schedule" and not only_id
+    if scheduled:
+        hour = (now() + timedelta(hours=1)).hour   # Algeria is UTC+1 all year
+        if hour not in NEW_HOURS:
+            print(f"Algeria hour {hour}: outside the active hours, nothing to post.")
             return
-    print(f"Mode: {'LIVE' if LIVE else 'DRY RUN (nothing will be posted)'} · posted in last 24h: {today} · can post now: {budget} · new left today: {left['new']} · older left today: {left['old']}")
+        old_posts = [parse_ts(v.get("t")) for v in recent if v.get("kind") == "old" and parse_ts(v.get("t"))]
+        if hour not in OLD_HOURS:
+            bud["old"] = 0
+        elif old_posts and now() - max(old_posts) < timedelta(minutes=GAP_OLD_MIN):
+            bud["old"] = 0   # too soon after the last older-product post; new products are not held back
+        else:
+            bud["old"] = 1
+    print(f"Mode: {'LIVE' if LIVE else 'DRY RUN (nothing will be posted)'} · posted in last 24h: {today} · this run: up to {bud['new']} new + {bud['old']} older · new left today: {left['new']} · older left today: {left['old']}")
     done = 0
     for c in candidates(site, cfg, ov, only_id):
-        if done >= budget:
+        if bud["new"] <= 0 and bud["old"] <= 0:
             break
-        if not only_id and left.get(c["kind"], 0) <= 0:
+        if bud.get(c["kind"], 0) <= 0 or (not only_id and left.get(c["kind"], 0) <= 0):
             continue
         rec = st.get(c["id"], {})
         fails = rec.get("fails", {})
@@ -504,10 +553,15 @@ def cmd_post(only_id=None):
         if not LIVE:
             print(full_caption(c, site, "fb").replace("\n", "\n    "))
             left[c["kind"]] -= 1
+            bud[c["kind"]] -= 1
             done += 1
             continue
         rec.setdefault("t", now().isoformat())
         rec["kind"] = c["kind"]
+        rec["title"] = c["title"][:90]
+        rec["price"] = c["price"]
+        rec["img"] = (c.get("photos") or [{}])[0].get("rel") or ""
+        rec["link"] = caption_for(c, site)[1] + "bio"
         for net in want:
             try:
                 fn = post_facebook if net == "fb" else post_instagram
@@ -527,7 +581,9 @@ def cmd_post(only_id=None):
                 alert(f"{net} error for '{c['title'][:40]}': {e}")
         st[c["id"]] = rec
         F_STATE.write_text(json.dumps(st, indent=1), encoding="utf-8")
+        build_links_page(st)
         left[c["kind"]] -= 1
+        bud[c["kind"]] -= 1
         done += 1
         if any(a for a in ALERTS if "no longer valid" in a or "missing a permission" in a):
             break  # a key problem: stop now instead of trying more products
