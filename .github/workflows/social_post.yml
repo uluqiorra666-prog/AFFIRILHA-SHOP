@@ -1,7 +1,7 @@
 name: Post new products to Facebook and Instagram
 
 # GitHub often starts scheduled runs late or skips some, so it wakes up every 30 minutes and only posts
-# only inside the active hours (Algeria time). New products: all of them, 9h-23h. Older in-stock products: up to 10 a day, 12h-23h, at least 40 min apart.
+# only inside the active hours (Algeria time). New products: all of them, 12h-23h. Older in-stock products: up to 10 a day, 12h-23h, at least 40 min apart.
 # Nothing is really posted until you create the repository variable SOCIAL_LIVE = 1
 # (Settings -> Secrets and variables -> Actions -> Variables).
 
@@ -38,7 +38,7 @@ jobs:
           H=$(TZ=Africa/Algiers date +%-H)
           echo "Algeria hour now: $H"
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            if [ "$H" -ge 9 ] && [ "$H" -le 23 ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "go=0" >> "$GITHUB_OUTPUT"; echo "Outside posting hours, nothing to do."; fi
+            if [ "$H" -ge 12 ] && [ "$H" -le 23 ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "go=0" >> "$GITHUB_OUTPUT"; echo "Outside posting hours, nothing to do."; fi
           else
             echo "go=1" >> "$GITHUB_OUTPUT"
           fi
