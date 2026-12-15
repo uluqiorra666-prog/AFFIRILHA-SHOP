@@ -50,7 +50,7 @@ def _hours(spec, default):
     return out
 
 
-NEW_HOURS = _hours(os.environ.get("SOCIAL_NEW_HOURS"), "9-23")   # Algeria time. From your Instagram "most active times": 9h to midnight
+NEW_HOURS = _hours(os.environ.get("SOCIAL_NEW_HOURS"), "12-23")   # Algeria time. From your Instagram "most active times": the busiest periods are 12h to midnight
 OLD_HOURS = _hours(os.environ.get("SOCIAL_OLD_HOURS"), "12-23")  # older products only at the busiest times
 WINDOW_H = int(os.environ.get("SOCIAL_WINDOW_HOURS") or 72)   # only products first seen in the last 3 days
 BACKLOG = (os.environ.get("SOCIAL_BACKLOG") or "1") == "1"       # when nothing is new, post older in-stock products too
