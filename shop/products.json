@@ -1,5 +1,152 @@
 [
   {
+    "id": 6759,
+    "title": "Machine à Burger et Petit-Déjeuner 2 Niveaux – آلة تحضير ساندويتشات الفطور الكهربائية بطابقين",
+    "category": "New",
+    "base_price_dzd": 5400,
+    "image": "images/6759.jpg",
+    "gallery": [
+      "images/6759.jpg",
+      "images/6759_1.jpg",
+      "images/6759_2.jpg",
+      "images/6759_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6759",
+    "details_at": "2026-12-16T14:53:28Z",
+    "first_seen": "2026-12-16T14:53:28Z",
+    "last_seen": "2026-12-16T14:53:28Z",
+    "missed": 0
+  },
+  {
+    "id": 6758,
+    "title": "Protections d’Angles de Portières Auto – واقيات زوايا أبواب السيارة ضد الصدمات والخدوش (4 قطع)",
+    "category": "New",
+    "base_price_dzd": 750,
+    "image": "images/6758.jpg",
+    "gallery": [
+      "images/6758.jpg",
+      "images/6758_1.jpg",
+      "images/6758_2.jpg",
+      "images/6758_3.png"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6758",
+    "details_at": "2026-12-16T14:53:28Z",
+    "first_seen": "2026-12-16T14:53:28Z",
+    "last_seen": "2026-12-16T14:53:28Z",
+    "missed": 0
+  },
+  {
+    "id": 6757,
+    "title": "Lame de Pare-Chocs Universelle 2M Effet Carbone Noir – شريط حماية وتزيين الصدام الأمامي والخلفي للسيارة",
+    "category": "New",
+    "base_price_dzd": 900,
+    "image": "images/6757.jpg",
+    "gallery": [
+      "images/6757.jpg",
+      "images/6757_1.jpg",
+      "images/6757_2.jpg",
+      "images/6757_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6757",
+    "details_at": "2026-12-16T14:53:28Z",
+    "first_seen": "2026-12-16T14:53:28Z",
+    "last_seen": "2026-12-16T14:53:28Z",
+    "missed": 0
+  },
+  {
+    "id": 6756,
+    "title": "Station de Charge Double LED DOBE pour Manettes PS4 – قاعدة شحن مزدوجة مع شاشة لذراعي تحكم",
+    "category": "New",
+    "base_price_dzd": 3050,
+    "image": "images/6756.png",
+    "gallery": [
+      "images/6756.png",
+      "images/6756_1.jpg",
+      "images/6756_2.jpg",
+      "images/6756_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6756",
+    "details_at": "2026-12-16T14:53:28Z",
+    "first_seen": "2026-12-16T14:53:28Z",
+    "last_seen": "2026-12-16T14:53:28Z",
+    "missed": 0
+  },
+  {
+    "id": 6755,
+    "title": "Mini Baby-Foot de Table en Bois XJ801 – طاولة كرة قدم مصغرة من الخشب (بيبي فوت)",
+    "category": "New",
+    "base_price_dzd": 6900,
+    "image": "images/6755.png",
+    "gallery": [
+      "images/6755.png",
+      "images/6755_1.jpg",
+      "images/6755_2.jpg",
+      "images/6755_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6755",
+    "details_at": "2026-12-16T14:53:28Z",
+    "first_seen": "2026-12-16T14:53:28Z",
+    "last_seen": "2026-12-16T14:53:28Z",
+    "missed": 0
+  },
+  {
+    "id": 6754,
+    "title": "Gel Anti-Cafards et Fourmis Extra Gel Bit Bait 15g – جل مكافحة الصراصير والنمل بوزن 15 غ",
+    "category": "New",
+    "base_price_dzd": 900,
+    "image": "images/6754.png",
+    "gallery": [
+      "images/6754.png",
+      "images/6754_1.webp",
+      "images/6754_2.webp",
+      "images/6754_3.webp"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6754",
+    "details_at": "2026-12-16T14:53:28Z",
+    "first_seen": "2026-12-16T14:53:28Z",
+    "last_seen": "2026-12-16T14:53:28Z",
+    "missed": 0
+  },
+  {
+    "id": 6753,
+    "title": "Pack Moto Yamaha Racing 2 Pièces Gants et Cagoule – طقم ياماها للدراجات النارية من قطعتين (قفازات + قناع كامل)",
+    "category": "New",
+    "base_price_dzd": 2300,
+    "image": "images/6753.jpg",
+    "gallery": [
+      "images/6753.jpg",
+      "images/6753_1.jpg",
+      "images/6753_2.jpg",
+      "images/6753_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6753",
+    "details_at": "2026-12-16T14:53:28Z",
+    "first_seen": "2026-12-16T14:53:28Z",
+    "last_seen": "2026-12-16T14:53:28Z",
+    "missed": 0
+  },
+  {
     "id": 6752,
     "title": "Portefeille Jeep pour Homme Multi-Poches en Simili Cuire - محفظة نقود وبطاقات",
     "category": "إكسسوارات",
