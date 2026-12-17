@@ -1,5 +1,89 @@
 [
   {
+    "id": 6773,
+    "title": "Adaptateur Multiprise 8-en-1 avec Veilleuse LED – مشترك كهربائي جداري مع مصباح ليلي وحامل هاتف",
+    "category": "New",
+    "base_price_dzd": 1700,
+    "image": "images/6773.png",
+    "gallery": [
+      "images/6773.png",
+      "images/6773_1.jpg",
+      "images/6773_2.jpg",
+      "images/6773_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6773",
+    "details_at": "2026-12-17T15:30:18Z",
+    "first_seen": "2026-12-17T15:30:18Z",
+    "last_seen": "2026-12-17T15:30:18Z",
+    "missed": 0
+  },
+  {
+    "id": 6772,
+    "title": "Écouteur Bluetooth Mono avec Boîtier de Charge – سماعة بلوتوث لاسلكية للأذن الواحدة مع علبة شحن ذكية",
+    "category": "New",
+    "base_price_dzd": 3350,
+    "image": "images/6772.png",
+    "gallery": [
+      "images/6772.png",
+      "images/6772_1.png",
+      "images/6772_2.png",
+      "images/6772_3.png"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6772",
+    "details_at": "2026-12-17T15:30:18Z",
+    "first_seen": "2026-12-17T15:30:18Z",
+    "last_seen": "2026-12-17T15:30:18Z",
+    "missed": 0
+  },
+  {
+    "id": 6771,
+    "title": "Lame de Pare-Chocs Universelle 2M Effet Carbone Gris– شريط حماية وتزيين الصدام الأمامي والخلفي للسيارة",
+    "category": "New",
+    "base_price_dzd": 900,
+    "image": "images/6771.png",
+    "gallery": [
+      "images/6771.png",
+      "images/6771_1.webp",
+      "images/6771_2.webp",
+      "images/6771_3.webp"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6771",
+    "details_at": "2026-12-17T15:30:18Z",
+    "first_seen": "2026-12-17T15:30:18Z",
+    "last_seen": "2026-12-17T15:30:18Z",
+    "missed": 0
+  },
+  {
+    "id": 6770,
+    "title": "Lame de Pare-Chocs Universelle 2M Effet Carbone Bleu – شريط حماية وتزيين الصدام الأمامي والخلفي للسيارة",
+    "category": "New",
+    "base_price_dzd": 900,
+    "image": "images/6770.png",
+    "gallery": [
+      "images/6770.png",
+      "images/6770_1.webp",
+      "images/6770_2.webp",
+      "images/6770_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6770",
+    "details_at": "2026-12-17T15:30:18Z",
+    "first_seen": "2026-12-17T15:30:18Z",
+    "last_seen": "2026-12-17T15:30:18Z",
+    "missed": 0
+  },
+  {
     "id": 6769,
     "title": "Guirland lumineux jaune chaud - ستارة إضاءة باللون الأصفر الدافئ",
     "category": "ديكور",
