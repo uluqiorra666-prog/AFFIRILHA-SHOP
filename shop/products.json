@@ -1,5 +1,110 @@
 [
   {
+    "id": 6789,
+    "title": "Chauffage Électrique Soufflant Portable 1000W avec Télécommande – مدفأة كهربائية محمولة بقوة 1000 واط مع جهاز تحكم عن بُعد",
+    "category": "New",
+    "base_price_dzd": 3350,
+    "image": "images/6789.png",
+    "gallery": [
+      "images/6789.png",
+      "images/6789_1.jpg",
+      "images/6789_2.jpg",
+      "images/6789_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6789",
+    "details_at": "2026-12-20T15:40:52Z",
+    "first_seen": "2026-12-20T15:40:52Z",
+    "last_seen": "2026-12-20T15:40:52Z",
+    "missed": 0
+  },
+  {
+    "id": 6788,
+    "title": "Housse de Selle pour Scooter VMS Cuxi – غطاء مقعد سكوتر",
+    "category": "New",
+    "base_price_dzd": 1300,
+    "image": "images/6788.jpg",
+    "gallery": [
+      "images/6788.jpg",
+      "images/6788_1.jpg",
+      "images/6788_2.jpg",
+      "images/6788_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6788",
+    "details_at": "2026-12-20T15:40:52Z",
+    "first_seen": "2026-12-20T15:40:52Z",
+    "last_seen": "2026-12-20T15:40:52Z",
+    "missed": 0
+  },
+  {
+    "id": 6787,
+    "title": "Housse de Selle pour Scooter SYM Symphony ST / SR / S – غطاء مقعد سكوتر",
+    "category": "New",
+    "base_price_dzd": 1300,
+    "image": "images/6787.jpg",
+    "gallery": [
+      "images/6787.jpg",
+      "images/6787_1.jpg",
+      "images/6787_2.jpg",
+      "images/6787_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6787",
+    "details_at": "2026-12-20T15:40:52Z",
+    "first_seen": "2026-12-20T15:40:52Z",
+    "last_seen": "2026-12-20T15:40:52Z",
+    "missed": 0
+  },
+  {
+    "id": 6786,
+    "title": "Lampe LED PlayStation Icons Light 3 Modes – مصباح ديكور بلايستيشن LED بثلاثة أوضاع إضاءة",
+    "category": "New",
+    "base_price_dzd": 4200,
+    "image": "images/6786.png",
+    "gallery": [
+      "images/6786.png",
+      "images/6786_1.jpg",
+      "images/6786_2.jpg",
+      "images/6786_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6786",
+    "details_at": "2026-12-20T15:40:52Z",
+    "first_seen": "2026-12-20T15:40:52Z",
+    "last_seen": "2026-12-20T15:40:52Z",
+    "missed": 0
+  },
+  {
+    "id": 6785,
+    "title": "Busy Board Montessori 25 en 1 – حقيبة مونتيسوري التعليمية التفاعلية للأطفال 25 في 1",
+    "category": "New",
+    "base_price_dzd": 2750,
+    "image": "images/6785.png",
+    "gallery": [
+      "images/6785.png",
+      "images/6785_1.jpg",
+      "images/6785_2.jpg",
+      "images/6785_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6785",
+    "details_at": "2026-12-20T15:40:52Z",
+    "first_seen": "2026-12-20T15:40:52Z",
+    "last_seen": "2026-12-20T15:40:52Z",
+    "missed": 0
+  },
+  {
     "id": 6784,
     "title": "Dunth Haut-Parleurs Gaming 2.1 DU-SP375PLUS – سماعات ألعاب 2.1 وتكبير صوت إحترافية",
     "category": "إلكترونيات",
