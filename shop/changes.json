@@ -1,5 +1,19 @@
 [
   {
+    "t": "2026-12-23T18:28:02Z",
+    "type": "price_up",
+    "id": 5741,
+    "title": "Autoradio 1 DIN MP5 Player Carplay et Android Auto Full HD - مشغل راديو للسيارة",
+    "detail": "6800 → 7300 DZD"
+  },
+  {
+    "t": "2026-12-23T18:28:02Z",
+    "type": "price_up",
+    "id": 6546,
+    "title": "Kit d’Éclairage Solaire avec Powerbank et Deux Lampes GD-7272-2 - طقم إنارة بالطاقة الشمسية",
+    "detail": "2600 → 3100 DZD"
+  },
+  {
     "t": "2026-12-23T09:24:02Z",
     "type": "new",
     "id": 6804,
@@ -2083,20 +2097,6 @@
     "type": "removed",
     "id": 5521,
     "title": "Lampe de table rechargeable sans fil finition de haute qualité LED 3 couleurs – مصباح ديكور بعدة درجات ضوئية",
-    "detail": "No longer listed on Sawa9ly"
-  },
-  {
-    "t": "2026-12-01T12:45:44Z",
-    "type": "removed",
-    "id": 4808,
-    "title": "Dispositif Anti-Perte Rotatif 2 Mètres avec Serrure de Verrouillage – سوار بقفل أمان لشد الأطفال",
-    "detail": "No longer listed on Sawa9ly"
-  },
-  {
-    "t": "2026-12-01T12:45:44Z",
-    "type": "removed",
-    "id": 3979,
-    "title": "Tente de Loisir pour Enfants Modèle Spider-Man",
     "detail": "No longer listed on Sawa9ly"
   }
 ]
