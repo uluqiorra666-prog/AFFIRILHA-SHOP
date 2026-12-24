@@ -1,5 +1,68 @@
 [
   {
+    "id": 6809,
+    "title": "Squishy Bun Rainbow Mystery Anti-Stress – لعبة سكويشي ملونة ولامعة مضادة للتوتر على شكل فطيرة",
+    "category": "New",
+    "base_price_dzd": 1950,
+    "image": "images/6809.jpg",
+    "gallery": [
+      "images/6809.jpg",
+      "images/6809_1.jpg",
+      "images/6809_2.jpg",
+      "images/6809_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6809",
+    "details_at": "2026-12-24T09:21:49Z",
+    "first_seen": "2026-12-24T09:21:49Z",
+    "last_seen": "2026-12-24T09:21:49Z",
+    "missed": 0
+  },
+  {
+    "id": 6808,
+    "title": "Lampe Torche LED Multifonction Rechargeable 180° avec Aimants et Allume-Feu – مصباح يدوي برأس دوار ومغناطيس وولاعة كهربائية",
+    "category": "New",
+    "base_price_dzd": 1300,
+    "image": "images/6808.png",
+    "gallery": [
+      "images/6808.png",
+      "images/6808_1.jpg",
+      "images/6808_2.jpg",
+      "images/6808_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6808",
+    "details_at": "2026-12-24T09:21:49Z",
+    "first_seen": "2026-12-24T09:21:49Z",
+    "last_seen": "2026-12-24T09:21:49Z",
+    "missed": 0
+  },
+  {
+    "id": 6807,
+    "title": "Stroboscope LED Blanc 24 LED ASO PS24-03S – مصباح فلاش أبيض وامض للحفلات",
+    "category": "New",
+    "base_price_dzd": 1000,
+    "image": "images/6807.png",
+    "gallery": [
+      "images/6807.png",
+      "images/6807_1.jpg",
+      "images/6807_2.jpg",
+      "images/6807_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6807",
+    "details_at": "2026-12-24T09:21:49Z",
+    "first_seen": "2026-12-24T09:21:49Z",
+    "last_seen": "2026-12-24T09:21:49Z",
+    "missed": 0
+  },
+  {
     "id": 6806,
     "title": "Kit Football Hover Ball Rechargeable avec 2 Buts – طقم كرة القدم الهوائية المضيئة القابلة للشحن مع مرميين",
     "category": "لعبة وألعاب",

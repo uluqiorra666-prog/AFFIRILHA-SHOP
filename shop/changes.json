@@ -1,5 +1,26 @@
 [
   {
+    "t": "2026-12-24T09:21:49Z",
+    "type": "new",
+    "id": 6809,
+    "title": "Squishy Bun Rainbow Mystery Anti-Stress – لعبة سكويشي ملونة ولامعة مضادة للتوتر على شكل فطيرة",
+    "detail": "1950 DZD"
+  },
+  {
+    "t": "2026-12-24T09:21:49Z",
+    "type": "new",
+    "id": 6808,
+    "title": "Lampe Torche LED Multifonction Rechargeable 180° avec Aimants et Allume-Feu – مصباح يدوي برأس دوار ومغناطيس وولاعة كهربائية",
+    "detail": "1300 DZD"
+  },
+  {
+    "t": "2026-12-24T09:21:49Z",
+    "type": "new",
+    "id": 6807,
+    "title": "Stroboscope LED Blanc 24 LED ASO PS24-03S – مصباح فلاش أبيض وامض للحفلات",
+    "detail": "1000 DZD"
+  },
+  {
     "t": "2026-12-23T18:28:02Z",
     "type": "price_up",
     "id": 5741,
@@ -2077,26 +2098,5 @@
     "id": 6682,
     "title": "Labubu jouet dansant et chantant avec projecteur sonore et lumineux Rose",
     "detail": "2150 DZD"
-  },
-  {
-    "t": "2026-12-01T12:45:44Z",
-    "type": "removed",
-    "id": 6562,
-    "title": "Projecteur Stroboscopique RGB 18 LED avec Détection Musicale – مصباح ديسكو فلاشر بـ 18 ضوء متفاعل مع الموسيقى",
-    "detail": "No longer listed on Sawa9ly"
-  },
-  {
-    "t": "2026-12-01T12:45:44Z",
-    "type": "removed",
-    "id": 6218,
-    "title": "Autoradio Bluetooth 1-DIN avec Égaliseur DSP et Éclairage 7 Couleurs SP0707 - راديو سيارة بلوتوث مع ميزان صوت وإضاءة 7 ألوان",
-    "detail": "No longer listed on Sawa9ly"
-  },
-  {
-    "t": "2026-12-01T12:45:44Z",
-    "type": "removed",
-    "id": 5521,
-    "title": "Lampe de table rechargeable sans fil finition de haute qualité LED 3 couleurs – مصباح ديكور بعدة درجات ضوئية",
-    "detail": "No longer listed on Sawa9ly"
   }
 ]
