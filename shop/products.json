@@ -1,5 +1,89 @@
 [
   {
+    "id": 6813,
+    "title": "Kit Diamond Painting 5D Stitch & Angel – طقم الرسم بالألماس ستيتش وأنجل",
+    "category": "New",
+    "base_price_dzd": 1000,
+    "image": "images/6813.webp",
+    "gallery": [
+      "images/6813.webp",
+      "images/6813_1.webp",
+      "images/6813_2.webp",
+      "images/6813_3.webp"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6813",
+    "details_at": "2026-12-26T14:10:53Z",
+    "first_seen": "2026-12-26T14:10:53Z",
+    "last_seen": "2026-12-26T14:10:53Z",
+    "missed": 0
+  },
+  {
+    "id": 6812,
+    "title": "Diffuseur d’Arômes et Humidificateur 4 en 1 Effet Cheminée 150ML avec Télécommande – جهاز تعطير وترطيب الهواء بتأثير المدفأة و7 ألوان مع جهاز تحكم عن بُعد",
+    "category": "New",
+    "base_price_dzd": 3550,
+    "image": "images/6812.png",
+    "gallery": [
+      "images/6812.png",
+      "images/6812_1.jpg",
+      "images/6812_2.jpg",
+      "images/6812_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6812",
+    "details_at": "2026-12-26T14:10:53Z",
+    "first_seen": "2026-12-26T14:10:53Z",
+    "last_seen": "2026-12-26T14:10:53Z",
+    "missed": 0
+  },
+  {
+    "id": 6811,
+    "title": "Imperméable Long Noir à Bande Réfléchissante – معطف مطر طويل أسود بشريط عاكس",
+    "category": "New",
+    "base_price_dzd": 1950,
+    "image": "images/6811.png",
+    "gallery": [
+      "images/6811.png",
+      "images/6811_1.webp",
+      "images/6811_2.webp",
+      "images/6811_3.webp"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6811",
+    "details_at": "2026-12-26T14:10:53Z",
+    "first_seen": "2026-12-26T14:10:53Z",
+    "last_seen": "2026-12-26T14:10:53Z",
+    "missed": 0
+  },
+  {
+    "id": 6810,
+    "title": "Ensemble de Rangement Mural Salle de Bain et Cuisine 5Pcs – طقم رفوف تنظيم الحمام والمطبخ 5 قطع",
+    "category": "New",
+    "base_price_dzd": 3300,
+    "image": "images/6810.png",
+    "gallery": [
+      "images/6810.png",
+      "images/6810_1.jpg",
+      "images/6810_2.jpg",
+      "images/6810_3.jpg"
+    ],
+    "description": "",
+    "in_stock": true,
+    "removed": false,
+    "source_url": "https://sawa9ly.app/product/6810",
+    "details_at": "2026-12-26T14:10:53Z",
+    "first_seen": "2026-12-26T14:10:53Z",
+    "last_seen": "2026-12-26T14:10:53Z",
+    "missed": 0
+  },
+  {
     "id": 6809,
     "title": "Squishy Bun Rainbow Mystery Anti-Stress – لعبة سكويشي ملونة ولامعة مضادة للتوتر على شكل فطيرة",
     "category": "لعبة وألعاب",
