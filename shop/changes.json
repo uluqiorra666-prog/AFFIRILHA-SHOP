@@ -1,5 +1,12 @@
 [
   {
+    "t": "2026-12-27T12:24:12Z",
+    "type": "new",
+    "id": 3433,
+    "title": "Machine à Biscuit Avec 20 Moules – ماكينة البسكويت مع 20 قالب",
+    "detail": "1900 DZD"
+  },
+  {
     "t": "2026-12-26T17:10:21Z",
     "type": "removed",
     "id": 5560,
@@ -2091,12 +2098,5 @@
     "id": 6690,
     "title": "Projecteur Veilleuse LED Stitch KS52 pour Enfants – مصباح ستتش للأطفال مع إضاءة وإسقاطات ضوئية",
     "detail": "2250 DZD"
-  },
-  {
-    "t": "2026-12-01T22:27:05Z",
-    "type": "new",
-    "id": 6689,
-    "title": "Écouteur Bluetooth Mono MOQ LONIE WY-02 – سماعة بلوتوث لاسلكية للأذن مع ميكروفون للمكالمات",
-    "detail": "1450 DZD"
   }
 ]
