@@ -1,5 +1,47 @@
 [
   {
+    "t": "2026-12-29T14:45:23Z",
+    "type": "new",
+    "id": 6821,
+    "title": "Kit d’Éclairage LED Avant et Arrière pour Vélo 500 Lumens IP65 – طقم مصابيح أمامية وخلفية للدراجات الهوائية قابل للشحن ومقاوم للماء",
+    "detail": "1850 DZD"
+  },
+  {
+    "t": "2026-12-29T14:45:23Z",
+    "type": "new",
+    "id": 6820,
+    "title": "Mini Lampe de Lecture LED Rechargeable à Pince avec Bras Flexible 360° QH8807 – مصباح قراءة صغير قابل للشحن مع مشبك تثبيت وذراع مرن 360°",
+    "detail": "1100 DZD"
+  },
+  {
+    "t": "2026-12-29T14:45:23Z",
+    "type": "removed",
+    "id": 6337,
+    "title": "Coussin de Grossesse en Forme de U pour Dormir – Oreiller de Maternité et d’Allaitement avec Housse Lavable – Gris Clair",
+    "detail": "No longer listed on Sawa9ly"
+  },
+  {
+    "t": "2026-12-29T14:45:23Z",
+    "type": "removed",
+    "id": 5310,
+    "title": "Robinet chauffant électrique avec douchette pour salle de bain – سخان مياه سريع للحمام",
+    "detail": "No longer listed on Sawa9ly"
+  },
+  {
+    "t": "2026-12-29T14:45:23Z",
+    "type": "removed",
+    "id": 5218,
+    "title": "Centrifugeuse Extracteur de Jus 1500W pour Fruits et Légumes 2 vitesses – عصارة كهربائية",
+    "detail": "No longer listed on Sawa9ly"
+  },
+  {
+    "t": "2026-12-29T14:45:23Z",
+    "type": "removed",
+    "id": 2640,
+    "title": "Masseur de pieds professionnel, avec malaxage des tissus profonds compression d’air, avec chaleur",
+    "detail": "No longer listed on Sawa9ly"
+  },
+  {
     "t": "2026-12-29T14:17:09Z",
     "type": "price_up",
     "id": 4708,
@@ -2056,47 +2098,5 @@
     "id": 6699,
     "title": "Kit de 2 LED Matrix RGB Programmables pour Camions et Voiture – طقم شاشتين ماتريكس قابلتين للبرمجة للشاحنات والسيارات",
     "detail": "7000 DZD"
-  },
-  {
-    "t": "2026-12-02T22:52:23Z",
-    "type": "new",
-    "id": 6695,
-    "title": "Kit de 2 Mini Lampes LED USB Tactiles pour Voiture – طقم مصباحين ملونين للسيارة بالتحكم باللمس",
-    "detail": "1150 DZD"
-  },
-  {
-    "t": "2026-12-02T22:52:23Z",
-    "type": "new",
-    "id": 6698,
-    "title": "Pince de Préhension pour Plats Chauds en Acier Inoxydable – ملقط رفع الأطباق والأواني الساخنة من الستانلس ستيل",
-    "detail": "700 DZD"
-  },
-  {
-    "t": "2026-12-02T22:52:23Z",
-    "type": "new",
-    "id": 6694,
-    "title": "Projecteur LED Solaire Rechargeable avec Base Magnétique – مصباح محمول قابل للشحن بالطاقة الشمسية مع قاعدة مغناطيسية",
-    "detail": "1350 DZD"
-  },
-  {
-    "t": "2026-12-02T22:52:23Z",
-    "type": "price_down",
-    "id": 5273,
-    "title": "Chauffage électrique portable 380W avec fonction d’arrêt automatique – سخان كهربائي محمول",
-    "detail": "2800 → 2350 DZD"
-  },
-  {
-    "t": "2026-12-02T22:52:23Z",
-    "type": "price_down",
-    "id": 1670,
-    "title": "Brosse double face pour enlever les poils d’animaux, la poussière et les peluches, vêtements, meubles, canapé, tapis – فرشاة لإزالة شعر الحيوانات الأليفة والغبار والوبر",
-    "detail": "1600 → 1100 DZD"
-  },
-  {
-    "t": "2026-12-02T22:52:23Z",
-    "type": "new",
-    "id": 6693,
-    "title": "Ruban Adhésif Étanche en Butyle Aluminium 5cm × 5m – شريط لاصق عازل للماء من مطاط البوتيل والألمنيوم",
-    "detail": "950 DZD"
   }
 ]
