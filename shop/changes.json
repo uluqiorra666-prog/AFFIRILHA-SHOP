@@ -1,5 +1,19 @@
 [
   {
+    "t": "2026-12-29T14:17:09Z",
+    "type": "price_up",
+    "id": 4708,
+    "title": "Barre lumineuse clignotants pour hayon de camions et voitures – شريط إضاءة خلفية للسيارات",
+    "detail": "2200 → 2400 DZD"
+  },
+  {
+    "t": "2026-12-29T14:17:09Z",
+    "type": "price_up",
+    "id": 6715,
+    "title": "Nettoyeur Haute Pression Portable Sans Fil 72V avec 2 Batteries - جهاز غسيل بالضغط العالي لاسلكي 72 فولت مع بطاريتين",
+    "detail": "6400 → 6800 DZD"
+  },
+  {
     "t": "2026-12-28T21:50:40Z",
     "type": "removed",
     "id": 6547,
@@ -2084,19 +2098,5 @@
     "id": 6693,
     "title": "Ruban Adhésif Étanche en Butyle Aluminium 5cm × 5m – شريط لاصق عازل للماء من مطاط البوتيل والألمنيوم",
     "detail": "950 DZD"
-  },
-  {
-    "t": "2026-12-02T22:52:23Z",
-    "type": "new",
-    "id": 6697,
-    "title": "Lampe LED Sans Fil Rechargeable avec Détecteur de Mouvement PIR – مصباح LED لاسلكي قابل للشحن بمستشعر الحركة الذكي",
-    "detail": "1100 DZD"
-  },
-  {
-    "t": "2026-12-02T22:52:23Z",
-    "type": "new",
-    "id": 6696,
-    "title": "Lampe Torche LED Rechargeable Télescopique 2-en-1 avec Crochet – مصباح يدوي قابل للشحن بإضاءة مزدوجة وزوم قابل للتعديل وخطاف تعليق",
-    "detail": "1150 DZD"
   }
 ]
