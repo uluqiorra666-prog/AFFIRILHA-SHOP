@@ -1,5 +1,26 @@
 [
   {
+    "t": "2026-12-31T09:59:29Z",
+    "type": "new",
+    "id": 5340,
+    "title": "Nettoyeur vapeur électrique multifonction pour le nettoyage de la maison – جهاز التنظيف بالبخار",
+    "detail": "7800 DZD"
+  },
+  {
+    "t": "2026-12-31T09:59:29Z",
+    "type": "new",
+    "id": 5332,
+    "title": "Fontaine à eau cascade avec éclairage LED pour décoration intérieure et ambiance V5",
+    "detail": "2600 DZD"
+  },
+  {
+    "t": "2026-12-31T09:59:29Z",
+    "type": "new",
+    "id": 2027,
+    "title": "Trousse de Douche Wash-bag transparent, étanche",
+    "detail": "900 DZD"
+  },
+  {
     "t": "2026-12-30T13:52:28Z",
     "type": "removed",
     "id": 6829,
@@ -2077,26 +2098,5 @@
     "id": 1336,
     "title": "Lampe solaires d’extérieur etanche 112 LED Avec détecteur de mouvement FL-1725A",
     "detail": "No longer listed on Sawa9ly"
-  },
-  {
-    "t": "2026-12-10T13:47:14Z",
-    "type": "removed",
-    "id": 1238,
-    "title": "Kit de 3 Pcs Râpe de pédicure professionnelle",
-    "detail": "No longer listed on Sawa9ly"
-  },
-  {
-    "t": "2026-12-09T20:17:45Z",
-    "type": "new",
-    "id": 6734,
-    "title": "Pack 2 Lampes LED RGB Tactiles Rechargeables USB – طقم مصباحين باللمس قابلين للشحن",
-    "detail": "900 DZD"
-  },
-  {
-    "t": "2026-12-09T20:17:45Z",
-    "type": "new",
-    "id": 6733,
-    "title": "Chauffage et Dégivreur de Voiture 12V 150W avec Ventouse – سخان ومزيل ضباب وزجاج السيارة الكهربائي 12 فولت بقوة 150 واط",
-    "detail": "3450 DZD"
   }
 ]
