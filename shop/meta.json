@@ -1,12 +1,10 @@
 {
-  "last_sync": "2026-12-31T23:17:24Z",
+  "last_sync": "2027-01-01T01:46:17Z",
   "total": 2513,
   "active": 2321,
   "in_stock": 2289,
   "out_of_stock": 32,
   "removed": 192,
-  "last_events": {
-    "removed": 2
-  },
-  "run_url": "https://github.com/uluqiorra666-prog/AFFIRILHA-SHOP/actions/runs/53054160690"
+  "last_events": {},
+  "run_url": "https://github.com/uluqiorra666-prog/AFFIRILHA-SHOP/actions/runs/53071120605"
 }
